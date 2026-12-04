@@ -1,4 +1,30 @@
 [hidden] { display:none !important; }
+.story-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e5e0d8;
+  border-radius: 8px;
+  background: #fffdfa;
+  scroll-margin-top: 20px;
+}
+.story-card > .story { border: 0; border-radius: 0; }
+.story-trend {
+  display: grid;
+  grid-template-rows: 1fr auto auto auto;
+  gap: 5px;
+  margin: 0;
+  padding: 14px 18px 16px;
+  border-top: 1px solid #e5e0d8;
+}
+.story-trend-label { font-size: .8125rem; font-weight: 600; }
+.story-trend-value { margin: 0; font: 400 1.65rem/1.1 Newsreader, Georgia, serif; }
+.story-trend-chart { display: block; width: 100%; height: 28px; color: var(--story-color); }
+.story-trend-chart polygon { fill: currentColor; opacity: .13; }
+.story-trend-chart polyline { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.story-trend-chart circle { fill: currentColor; }
+.story-trend-period { margin: 0; font-size: .75rem; color: #4e6272; }
 body[data-layout=c] { background:#faf8f3; }
 body[data-layout=c] .site-header { border-bottom:0; background:#fffdfa; min-height:100px; }
 body[data-layout=c] .site-header.wrap { width:min(1440px,calc(100% - 40px)); padding-inline:44px; }

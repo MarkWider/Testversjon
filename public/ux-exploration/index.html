@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css?v=magazine-c-2" />
-    <link rel="stylesheet" href="./magazine.css?v=magazine-c-2" />
+    <link rel="stylesheet" href="./magazine.css?v=magazine-c-3" />
     <script src="./app.js?v=magazine-c-2" defer></script>
   </head>
   <body data-layout="c">
@@ -45,21 +45,69 @@
           <p class="image-credit">AI-generert illustrasjonsbilde</p>
         </section>
         <section class="magazine-stories" id="c-historier" aria-label="Utvalgte historier">
-          <article class="story story-coral" id="c-folk">
-            <img src="./images/people.jpg" alt="AI-generert bilde av to generasjoner på tur ved en fjord" width="1024" height="1536" loading="lazy" />
-            <div class="story-copy"><span class="story-icon" aria-hidden="true">◎</span><p class="story-category">FOLK</p><h2>Et Norge<br />i forandring</h2><p>Generasjoner, flytting og livet på stedene vi kaller hjemme.</p><a href="#c-prototype">Utforsk historien <span aria-hidden="true">→</span></a></div>
+          <article class="story-card story-coral" id="c-folk">
+            <div class="story">
+              <img src="./images/people.jpg" alt="AI-generert bilde av to generasjoner på tur ved en fjord" width="1024" height="1536" loading="lazy" />
+              <div class="story-copy"><span class="story-icon" aria-hidden="true">◎</span><p class="story-category">FOLK</p><h2>Et Norge<br />i forandring</h2><p>Generasjoner, flytting og livet på stedene vi kaller hjemme.</p><a href="#c-prototype">Utforsk historien <span aria-hidden="true">→</span></a></div>
+            </div>
+            <figure class="story-trend">
+              <figcaption class="story-trend-label">Innbyggere</figcaption>
+              <p class="story-trend-value">5,6 mill.</p>
+              <svg class="story-trend-chart" viewBox="0 0 120 33" preserveAspectRatio="none" role="img" aria-label="Illustrert oppgang fra 2017 til 2024">
+                <polygon points="4,33 4,24 20,23 36,20 52,19 68,16 84,12 100,10 116,7 116,33" />
+                <polyline points="4,24 20,23 36,20 52,19 68,16 84,12 100,10 116,7" vector-effect="non-scaling-stroke" />
+                <circle cx="116" cy="7" r="2" />
+              </svg>
+              <p class="story-trend-period">2017–2024 · Illustrasjonstall</p>
+            </figure>
           </article>
-          <article class="story story-green" id="c-jobb">
-            <img src="./images/homes.jpg" alt="AI-generert bilde av et moderne norsk boligbygg med trær" width="1024" height="1536" loading="lazy" />
-            <div class="story-copy"><span class="story-icon" aria-hidden="true">⌂</span><p class="story-category">JOBB OG LOMMEBOK</p><h2>Hva skjer i<br />boligmarkedet?</h2><p>Boligpriser, inntekt og veien inn i et eget hjem.</p><a href="#c-prototype">Utforsk historien <span aria-hidden="true">→</span></a></div>
+          <article class="story-card story-green" id="c-jobb">
+            <div class="story">
+              <img src="./images/homes.jpg" alt="AI-generert bilde av et moderne norsk boligbygg med trær" width="1024" height="1536" loading="lazy" />
+              <div class="story-copy"><span class="story-icon" aria-hidden="true">⌂</span><p class="story-category">JOBB OG LOMMEBOK</p><h2>Hva skjer i<br />boligmarkedet?</h2><p>Boligpriser, inntekt og veien inn i et eget hjem.</p><a href="#c-prototype">Utforsk historien <span aria-hidden="true">→</span></a></div>
+            </div>
+            <figure class="story-trend">
+              <figcaption class="story-trend-label">Boligprisindeks</figcaption>
+              <p class="story-trend-value">116</p>
+              <svg class="story-trend-chart" viewBox="0 0 120 33" preserveAspectRatio="none" role="img" aria-label="Illustrert oppgang fra 2017 til 2024">
+                <polygon points="4,33 4,25 20,20 36,12 52,15 68,18 84,12 100,9 116,6 116,33" />
+                <polyline points="4,25 20,20 36,12 52,15 68,18 84,12 100,9 116,6" vector-effect="non-scaling-stroke" />
+                <circle cx="116" cy="6" r="2" />
+              </svg>
+              <p class="story-trend-period">2017–2024 · Illustrasjonstall</p>
+            </figure>
           </article>
-          <article class="story story-gold" id="c-okonomi">
-            <img src="./images/economy.jpg" alt="AI-generert bilde av norsk samtidsarkitektur ved vannet" width="1024" height="1536" loading="lazy" />
-            <div class="story-copy"><span class="story-icon" aria-hidden="true">↗</span><p class="story-category">HELE NORGES ØKONOMI</p><h2>Hva skal vi<br />leve av?</h2><p>Verdiskaping, næringsliv og et Norge i omstilling.</p><a href="#c-prototype">Utforsk historien <span aria-hidden="true">→</span></a></div>
+          <article class="story-card story-gold" id="c-okonomi">
+            <div class="story">
+              <img src="./images/economy.jpg" alt="AI-generert bilde av norsk samtidsarkitektur ved vannet" width="1024" height="1536" loading="lazy" />
+              <div class="story-copy"><span class="story-icon" aria-hidden="true">↗</span><p class="story-category">HELE NORGES ØKONOMI</p><h2>Hva skal vi<br />leve av?</h2><p>Verdiskaping, næringsliv og et Norge i omstilling.</p><a href="#c-prototype">Utforsk historien <span aria-hidden="true">→</span></a></div>
+            </div>
+            <figure class="story-trend">
+              <figcaption class="story-trend-label">Fastlands-BNP · indeks</figcaption>
+              <p class="story-trend-value">109</p>
+              <svg class="story-trend-chart" viewBox="0 0 120 33" preserveAspectRatio="none" role="img" aria-label="Illustrert oppgang fra 2017 til 2024">
+                <polygon points="4,33 4,26 20,19 36,21 52,15 68,12 84,14 100,10 116,7 116,33" />
+                <polyline points="4,26 20,19 36,21 52,15 68,12 84,14 100,10 116,7" vector-effect="non-scaling-stroke" />
+                <circle cx="116" cy="7" r="2" />
+              </svg>
+              <p class="story-trend-period">2017–2024 · Illustrasjonstall</p>
+            </figure>
           </article>
-          <article class="story story-teal" id="c-klima">
-            <img src="./images/climate.jpg" alt="AI-generert bilde av en bre og blågrønt vann" width="1024" height="1536" loading="lazy" />
-            <div class="story-copy"><span class="story-icon" aria-hidden="true">△</span><p class="story-category">KLIMA OG MILJØ</p><h2>Naturen<br />i endring</h2><p>Utslipp, energi og sporene vi setter i naturen rundt oss.</p><a href="#c-prototype">Utforsk historien <span aria-hidden="true">→</span></a></div>
+          <article class="story-card story-teal" id="c-klima">
+            <div class="story">
+              <img src="./images/climate.jpg" alt="AI-generert bilde av en bre og blågrønt vann" width="1024" height="1536" loading="lazy" />
+              <div class="story-copy"><span class="story-icon" aria-hidden="true">△</span><p class="story-category">KLIMA OG MILJØ</p><h2>Naturen<br />i endring</h2><p>Utslipp, energi og sporene vi setter i naturen rundt oss.</p><a href="#c-prototype">Utforsk historien <span aria-hidden="true">→</span></a></div>
+            </div>
+            <figure class="story-trend">
+              <figcaption class="story-trend-label">Klimagassutslipp</figcaption>
+              <p class="story-trend-value">45 mill. tonn</p>
+              <svg class="story-trend-chart" viewBox="0 0 120 33" preserveAspectRatio="none" role="img" aria-label="Illustrert nedgang fra 2017 til 2024">
+                <polygon points="4,33 4,7 20,8 36,12 52,11 68,16 84,21 100,19 116,24 116,33" />
+                <polyline points="4,7 20,8 36,12 52,11 68,16 84,21 100,19 116,24" vector-effect="non-scaling-stroke" />
+                <circle cx="116" cy="24" r="2" />
+              </svg>
+              <p class="story-trend-period">2017–2024 · Illustrasjonstall</p>
+            </figure>
           </article>
         </section>
         <p class="magazine-note" id="c-prototype">Historiene er foreslåtte innganger. Bildene er AI-genererte illustrasjoner, ikke dokumentasjon av bestemte steder eller personer.</p>
