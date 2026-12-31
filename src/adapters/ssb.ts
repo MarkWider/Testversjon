@@ -37,7 +37,7 @@ import type {
 import { validateIndicatorSeries } from '../contracts/validate'
 import { withinPeriodRange, sortPointsByPeriodThenRegion } from '../data/period'
 import type { IndicatorSource } from '../data/source'
-// Same layering note as worldBank.ts: IndicatorError lives in the service module.
+// Same layering note as eurostat.ts: IndicatorError lives in the service module.
 import { IndicatorError } from '../services/indicators'
 
 const SSB_API = 'https://data.ssb.no/api/pxwebapi/v2'

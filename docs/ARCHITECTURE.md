@@ -30,8 +30,8 @@ utvikles parallelt. Fire mapper:
   interne `IndicatorSource`-grensesnittet (implementeres av `sampleSource` og
   hver adapter); `period.ts` har delte periode-hjelpere (range-filter, sortering).
 - `src/adapters/` — én modul per ekstern kilde som normaliserer upstream-format
-  til `IndicatorSeries`. Første adapter: `worldBank.ts` (World Bank
-  `NY.GDP.PCAP.CD`). Adapterne eksponerer rene `parse` + `normalize`-funksjoner
+  til `IndicatorSeries`: `ssb.ts` for norske serier og `eurostat.ts` for
+  sammenligninger mellom land (DEC-024). Adapterne eksponerer rene `parse` + `normalize`-funksjoner
   for deterministisk testing, pluss en `IndicatorSource`-innpakning med
   injiserbar `fetchJson`.
 
@@ -67,7 +67,7 @@ CORS åpen) og normaliserer til `IndicatorSeries` med `parseSsbPayload` +
 `normalizeSsb` og injiserbar `fetchJson`/`now`. Celler finnes via dimensjons-id,
 ikke posisjon; `null` blir hull; endret basisår eller målingstype gir `invalid`.
 `getIndicatorData` velger kilde per indikator-id (`routeFor`, DEC-010): SSB-ider
-får ingen standard periodevindu, mens World Bank beholder pilotvinduet.
+går til SSB, resten til Eurostat; begge leverer hele serien (DEC-024).
 Kilde- og metodenotat: `docs/sources/ssb-cpi-annual.md`. Samme adapter leverer `population_total` (tabell 05803, fra 1816, DEC-015): `docs/sources/ssb-population-annual.md`. Nettverkstest:
 `pnpm test:live` (ikke del av `pnpm test`).
 

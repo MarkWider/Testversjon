@@ -10,8 +10,9 @@ Klima og utslipp har grafer; de 18 andre viser én kontrollert opplysning (DEC-0
 Oppgave A–H i POC-planen (DEC-016) er levert. Etter planen er disse lagt til:
 [lesertest](LESERTEST.md), ukentlig ferskhetskontroll av de korte utdragene,
 test og bygg på alle PR-er, grafbiblioteket lastes ved behov, og
-[tilgjengelighetskontroll](TILGJENGELIGHET.md) (DEC-023). Codex har gjennomgått `main` på `e0af642` (issue #54, fem funn). Alle fem er
-rettet av Claude Code og venter på Codex sin kontroll.
+[tilgjengelighetskontroll](TILGJENGELIGHET.md) (DEC-023). Codex har gjennomgått `main` (issue #54); de fem funnene er rettet
+og bekreftet. BNP sammenlignes nå med Eurostats tall (DEC-024), og hver agent
+kan merge egne PR-er (DEC-025).
 
 **Neste er milepæl 5: lesertesten**
 med tre personer.
@@ -28,13 +29,11 @@ frontend-migreringen (#4), World Bank-adapteren (#5) og World Bank-aktiveringen
 (#8) er merget til `main`. Designgrunnlaget (`docs/DESIGN_SYSTEM.md`, #9) er også
 merget.
 
-`getIndicatorData('gdp_per_capita')` serveres av **World Bank**
-(`NY.GDP.PCAP.CD`, løpende USD) gjennom den uendrede `IndicatorSeries`-kontrakten,
-med pilotvindu 2015–2023 som standard.
+`getIndicatorData('gdp_per_capita')` serveres av **Eurostat** (DEC-024).
 
 `periodMode`-utvidelsen (#10) og første UX-sprint (#11) er merget til `main`.
 BNP-siden bruker hele serien i frontend for periodevelgeren og viser data fra
-Verdensbanken. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
+Eurostat. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
 
 ## Completed
 

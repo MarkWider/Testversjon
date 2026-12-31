@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { validateIndicatorSeries } from '../contracts/validate'
 import { IndicatorError, getIndicatorData } from './indicators'
 import { ssbSource } from '../adapters/ssb'
-import { worldBankSource } from '../adapters/worldBank'
+import { eurostatSource } from '../adapters/eurostat'
 import ssbFixture from '../adapters/__fixtures__/ssb.cpiAnnualTotal.json'
-import wbFixture from '../adapters/__fixtures__/worldBank.gdpPerCapita.json'
+import gdpFixture from '../adapters/__fixtures__/eurostat.gdpPerCapita.json'
 
 // Service-level behaviour for the SSB-served indicator `cpi_annual_total`
-// (DEC-010): routing, period windows and that the World Bank route is unchanged.
+// (DEC-010): routing, period windows and the Eurostat route beside it.
 // `fetch` is stubbed per host; no test touches the network.
 
 const ID = 'cpi_annual_total'
@@ -28,7 +28,7 @@ beforeEach(() => {
       const url = String(input)
       calls.push(url)
       if (url.startsWith('https://data.ssb.no/')) return ssbReply()
-      if (url.startsWith('https://api.worldbank.org/')) return Promise.resolve(response(wbFixture))
+      if (url.startsWith('https://ec.europa.eu/')) return Promise.resolve(response(gdpFixture))
       return Promise.reject(new Error(`unexpected host: ${url}`))
     }),
   )
@@ -38,7 +38,7 @@ afterEach(() => vi.unstubAllGlobals())
 const periods = (s: { points: { period: string }[] }) => s.points.map((p) => p.period)
 
 describe('getIndicatorData("cpi_annual_total") — SSB source', () => {
-  it('resolves to a contract-valid series served by SSB, not the World Bank', async () => {
+  it('resolves to a contract-valid series served by SSB, not Eurostat', async () => {
     const series = await getIndicatorData(ID)
     expect(validateIndicatorSeries(series)).toEqual([])
     expect(series.source.id).toBe('ssb')
@@ -47,7 +47,7 @@ describe('getIndicatorData("cpi_annual_total") — SSB source', () => {
     expect(calls[0]).toContain('data.ssb.no/api/pxwebapi/v2/tables/14701/data')
   })
 
-  it('does NOT inherit the BNP pilot window: default returns the full 2000–2025 series', async () => {
+  it('does NOT inherit the old BNP pilot window: default returns the full 2000–2025 series', async () => {
     const series = await getIndicatorData(ID)
     expect(periods(series)[0]).toBe('2000')
     expect(periods(series)[series.points.length - 1]).toBe('2025')
@@ -110,22 +110,16 @@ describe('getIndicatorData("cpi_annual_total") — SSB source', () => {
   })
 })
 
-describe('World Bank route is unchanged by the SSB route', () => {
-  it('gdp_per_capita still defaults to the 2015–2023 pilot window and calls the World Bank only', async () => {
+describe('the Eurostat route beside the SSB route', () => {
+  it('gdp_per_capita is served by Eurostat only', async () => {
     const series = await getIndicatorData('gdp_per_capita')
-    expect(series.source.id).toBe('worldbank')
-    expect(calls.every((u) => u.startsWith('https://api.worldbank.org/'))).toBe(true)
-    expect(calls[0]).toContain('date=2015%3A2023')
-  })
-
-  it('gdp_per_capita with periodMode "all" still adds no date bounds', async () => {
-    await getIndicatorData('gdp_per_capita', { periodMode: 'all' })
-    expect(calls[0]).not.toContain('date=')
+    expect(series.source.id).toBe('eurostat')
+    expect(calls.every((u) => u.startsWith('https://ec.europa.eu/'))).toBe(true)
   })
 
   it('an unknown indicator is still not_found and never reaches SSB', async () => {
     await expect(getIndicatorData('nope')).rejects.toMatchObject({ code: 'not_found' })
-    expect(calls.some((u) => u.includes('data.ssb.no'))).toBe(false)
+    expect(calls).toEqual([])
   })
 })
 
@@ -143,14 +137,14 @@ describe('getIndicatorData: inherited property names are unknown ids', () => {
     // The adapters also reject inherited names; this isolates the service's own
     // routing check (defence in depth must not hide a routing regression).
     const ssbSpy = vi.spyOn(ssbSource, 'fetch')
-    const wbSpy = vi.spyOn(worldBankSource, 'fetch')
+    const eurostatSpy = vi.spyOn(eurostatSource, 'fetch')
     try {
       await expect(getIndicatorData(id)).rejects.toMatchObject({ code: 'not_found' })
       expect(ssbSpy).not.toHaveBeenCalled()
-      expect(wbSpy).toHaveBeenCalledTimes(1)
+      expect(eurostatSpy).toHaveBeenCalledTimes(1)
     } finally {
       ssbSpy.mockRestore()
-      wbSpy.mockRestore()
+      eurostatSpy.mockRestore()
     }
   })
 

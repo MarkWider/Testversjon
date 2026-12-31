@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SSB_INDICATORS } from '../adapters/ssb'
-import { WORLD_BANK_INDICATORS } from '../adapters/worldBank'
+import { EUROSTAT_INDICATORS } from '../adapters/eurostat'
 import { ECONOMY_MENU } from './economyMenu'
 
 describe('ECONOMY_MENU', () => {
@@ -14,7 +14,7 @@ describe('ECONOMY_MENU', () => {
 
   it('only offers ids that an active source serves', () => {
     for (const { id } of ECONOMY_MENU.items) {
-      expect(Object.hasOwn(SSB_INDICATORS, id) || Object.hasOwn(WORLD_BANK_INDICATORS, id), id).toBe(true)
+      expect(Object.hasOwn(SSB_INDICATORS, id) || Object.hasOwn(EUROSTAT_INDICATORS, id), id).toBe(true)
     }
   })
 })
