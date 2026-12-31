@@ -9,9 +9,9 @@
 //   Body: JSON-stat 2.0 with SPARSE values: `value` is an object keyed by cell
 //         index, and a missing key is a missing observation.
 //
-// Population on 1 January for Norway, Sweden and Denmark comes from dataset
-// `demo_gind`, which Eurostat names as the most up-to-date source for the total.
-// See docs/sources/eurostat-population.md.
+// Comparisons between Norway, Sweden and Denmark (DEC-024): GDP per capita from
+// `nama_10_pc` and population on 1 January from `demo_gind`.
+// See docs/sources/eurostat-gdp.md and eurostat-population.md.
 
 import type {
   GetIndicatorOptions,
@@ -26,7 +26,7 @@ import type {
 import { validateIndicatorSeries } from '../contracts/validate'
 import { withinPeriodRange, sortPointsByPeriodThenRegion } from '../data/period'
 import type { IndicatorSource } from '../data/source'
-// Same layering note as worldBank.ts: IndicatorError lives in the service module.
+// IndicatorError lives in the service module, so the adapter imports it from there.
 import { IndicatorError } from '../services/indicators'
 
 const EUROSTAT_API = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data'
@@ -70,6 +70,15 @@ const POPULATION = { dataset: 'demo_gind', selection: { freq: 'A', indic_de: 'JA
 
 /** Our IndicatorId -> Eurostat dataset/selection + how to present it. */
 export const EUROSTAT_INDICATORS: Record<string, EurostatIndicatorSpec> = {
+  // Purchasing power standards remove price level differences between countries,
+  // which is what a comparison of levels needs (DEC-024).
+  gdp_per_capita: {
+    dataset: 'nama_10_pc',
+    selection: { freq: 'A', unit: 'CP_PPS_EU27_2020_HAB', na_item: 'B1GQ' },
+    title: 'BNP per innbygger',
+    subtitle: 'Kjøpekraftsjustert',
+    unit: { code: 'PPS per innbygger', display: 'number', decimals: 0 },
+  },
   population_comparison: {
     ...POPULATION,
     title: 'Folketall i Norge, Sverige og Danmark',
@@ -179,6 +188,15 @@ function parseUpdated(raw: unknown): string | undefined {
 }
 
 /**
+ * Drop years at either end where no country has a number: a dataset's time axis
+ * can reach further back than the countries we show. Gaps inside stay.
+ */
+function trimEmptyYears(points: IndicatorPoint[]): IndicatorPoint[] {
+  const years = points.filter((p) => p.value !== null).map((p) => p.period).sort()
+  return points.filter((p) => p.period >= years[0] && p.period <= years[years.length - 1])
+}
+
+/**
  * Map a Eurostat JSON-stat body onto an {@link IndicatorSeries}. Cells are
  * located by dimension id, never by assumed position. Missing cells become
  * contract gaps. `fetchedAt` is the actual retrieval time.
@@ -262,7 +280,7 @@ export function normalizeEurostat(
     },
     regions,
     points: sortPointsByPeriodThenRegion(
-      spec.derive ? spec.derive.compute(published) : published,
+      spec.derive ? spec.derive.compute(trimEmptyYears(published)) : trimEmptyYears(published),
       REGION_ORDER,
     ),
   }

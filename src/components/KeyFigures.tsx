@@ -5,7 +5,7 @@ import { getIndicatorData, getSourceReference } from '../services/indicators'
 
 const FIGURES = [
   { id: 'population_total', label: 'Folketall', period: (year: string) => `1. januar ${year}`, href: '#/mennesker-og-hverdag/befolkning?graf=norge' },
-  { id: 'gdp_per_capita', label: 'BNP per innbygger', period: (year: string) => `${year}, løpende priser`, href: '#/okonomi-og-naringsliv/norsk-okonomi?graf=bnp' },
+  { id: 'gdp_per_capita', label: 'BNP per innbygger', period: (year: string) => `${year}, kjøpekraftsjustert (PPS)`, href: '#/okonomi-og-naringsliv/norsk-okonomi?graf=bnp' },
   { id: 'cpi_annual_total', label: 'Prisvekst', period: (year: string) => `${year}, beregnet fra KPI (årsgjennomsnitt)`, href: '#/okonomi-og-naringsliv/norsk-okonomi?graf=kpi' },
 ] as const
 

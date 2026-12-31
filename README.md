@@ -10,7 +10,7 @@ Forside, fire områder med 22 temasider, søk og sidene «Om Norge i tall», «M
 |---|---|---|---|---|
 | Befolkning | Folketall | SSB, tabell 05803 | Norge | Personer |
 | Befolkning | Årlig befolkningsvekst (beregnet) | Eurostat `demo_gind` | Norge, Sverige, Danmark | Prosent |
-| Norsk økonomi | BNP per innbygger | Verdensbanken `NY.GDP.PCAP.CD` | Norge, Sverige, Danmark | Løpende USD |
+| Norsk økonomi | BNP per innbygger | Eurostat, `nama_10_pc` | Norge, Sverige, Danmark | PPS (kjøpekraftsjustert) |
 | Norsk økonomi | Konsumprisindeks, årsgjennomsnitt | SSB, tabell 14701 | Norge | Indeks (2025=100) |
 | Offentlig økonomi | Helsens andel av offentlige utgifter (beregnet) | SSB, tabell 14669 | Norge | Prosent |
 | Klima og utslipp | Klimagassutslipp | SSB, tabell 13931 | Norge | 1 000 tonn CO2-ekvivalenter |
@@ -49,7 +49,7 @@ pnpm test
 pnpm build
 ```
 
-`pnpm test` bruker lagrede eksempelsvar og trenger ikke nett. `pnpm test:live` kontrollerer tall og kildelenker mot SSB, Verdensbanken og Eurostat.
+`pnpm test` bruker lagrede eksempelsvar og trenger ikke nett. `pnpm test:live` kontrollerer tall og kildelenker mot SSB og Eurostat.
 
 ## Stack
 

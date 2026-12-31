@@ -86,6 +86,11 @@ Denne arbeidsformen krever ikke en separat Copilot-agentintegrasjon.
 6. Hovedgrenen oppdateres bare gjennom reviewet PR. En ferdig implementasjon er
    ikke det samme som en godkjent og merget endring.
 
+**Gjeldende fra DEC-025:** agenten som lager en PR, kan selv kontrollere og
+merge den når test og bygg er grønne. Gjennomgangen skrives i PR-en og merkes
+som egen gjennomgang. Avsnittet under gjelder når Human Owner ber om review fra
+den andre agenten.
+
 Når Human Owner har startet review-agenten, kan den samme agenten merge PR-en
 til `main` etter gjennomgangen. Dette gjelder når reviewet er publisert i
 PR-en uten uavklarte blokkerende funn, relevante kontroller er bestått, og

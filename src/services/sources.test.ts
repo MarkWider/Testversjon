@@ -8,7 +8,7 @@ import health from '../adapters/__fixtures__/ssb.healthShare.json'
 import emissions from '../adapters/__fixtures__/ssb.emissions.json'
 import population from '../adapters/__fixtures__/ssb.populationTotal.json'
 import eurostat from '../adapters/__fixtures__/eurostat.population.json'
-import gdp from '../adapters/__fixtures__/worldBank.gdpPerCapita.json'
+import gdp from '../adapters/__fixtures__/eurostat.gdpPerCapita.json'
 
 /** Real responses per indicator, with the table code the RESPONSE reports. */
 const RESPONSES: Record<string, { body: unknown; tableId: string }> = {
@@ -20,10 +20,7 @@ const RESPONSES: Record<string, { body: unknown; tableId: string }> = {
   public_expenditure_total: { body: health, tableId: health.extension.px.tableid },
   health_expenditure_share: { body: health, tableId: health.extension.px.tableid },
   greenhouse_gas_emissions: { body: emissions, tableId: emissions.extension.px.tableid },
-  gdp_per_capita: {
-    body: gdp,
-    tableId: (gdp[1] as Array<{ indicator: { id: string } }>)[0].indicator.id,
-  },
+  gdp_per_capita: { body: gdp, tableId: gdp.extension.id.toLowerCase() },
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -74,12 +71,6 @@ describe('source references', () => {
     const { series } = await load('population_total')
     const dataUrl = new URL(series.source.reference!.dataUrl!)
     expect(dataUrl.searchParams.get('valuecodes[Tid]')).toBe(`from(${series.points[0].period})`)
-  })
-
-  it('links to the countries we show from the World Bank', async () => {
-    const { series } = await load('gdp_per_capita')
-    const url = new URL(series.source.reference!.tableUrl)
-    expect(url.searchParams.get('locations')?.split('-')).toEqual(series.regions.map((r) => r.code))
   })
 
   it.each(['unknown', 'toString', '__proto__'])('has no reference for "%s"', (id) => {

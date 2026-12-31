@@ -28,7 +28,7 @@ export const TOPIC_CHARTS: Partial<Record<string, readonly TopicChart[]>> = {
     { key: 'land', indicator: 'population_growth', label: 'Sammenlign land', question: 'Vokser Norge raskere enn Sverige og Danmark?', intro: 'Årlig vekst i prosent, beregnet av oss fra Eurostats folketall for alle tre land.' },
   ],
   'norsk-okonomi': [
-    economy('gdp_per_capita', 'bnp', 'Hvor mye verdi skaper Norge per innbygger?', 'BNP per innbygger i løpende amerikanske dollar, sammenlignet med Sverige og Danmark. Løpende dollar betyr at både prisvekst og valutakurs påvirker tallene.'),
+    economy('gdp_per_capita', 'bnp', 'Hvor mye verdi skaper Norge per innbygger?', 'BNP per innbygger i Norge, Sverige og Danmark, fra Eurostat. Tallene er justert for forskjeller i prisnivå, slik at landene kan sammenlignes.'),
     economy('cpi_annual_total', 'kpi', 'Hvor mye har prisene steget?', 'Konsumprisindeksen viser prisnivået som årsgjennomsnitt. Nivået og den årlige prisveksten er to forskjellige tall.'),
   ],
 }

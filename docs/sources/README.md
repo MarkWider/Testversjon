@@ -34,8 +34,7 @@ Gjelder alle tall i Norge i tall: grafer, nøkkeltall og korte faktasider
    kildenotatet i denne mappen i samme PR.
 4. **Test.** Testene feiler når en indikator mangler lenke, eller når lenken
    peker på en annen tabell enn dataene. `pnpm test:live` kontrollerer at
-   lenkene svarer. Verdensbankens nettside avviser automatiske kall (403), så
-   den lenken åpnes manuelt.
+   lenkene svarer.
 5. **Korte faktasider.** Tallet er lagret i koden og oppdateres ikke av seg selv.
    Verdi, periode, lenke og kontrolldato lagres derfor samlet og endres samlet.
    Siden viser kontrolldatoen.

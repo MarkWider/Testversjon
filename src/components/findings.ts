@@ -29,8 +29,8 @@ export function changeFromYearBefore(series: IndicatorSeries, period: string, re
 
 const DEFINITIONS: Record<string, { definition: string; caveat: string }> = {
   gdp_per_capita: {
-    definition: 'BNP per innbygger i løpende amerikanske dollar.',
-    caveat: 'Valutakurser og petroleumsinntekter påvirker sammenligningen. Indikatoren kan ikke alene si noe sikkert om produktivitet eller kjøpekraft.',
+    definition: 'Verdien av alt som produseres i landet, delt på antall innbyggere, i kjøpekraftsstandard (PPS). PPS er en felles regneenhet der forskjeller i prisnivå mellom landene er fjernet.',
+    caveat: 'PPS egner seg til å sammenligne land samme år, ikke til å måle vekst over tid. Petroleumsinntektene løfter Norges tall.',
   },
   population_total: {
     definition: 'Antall bosatte i Norge 1. januar hvert år.',
@@ -79,8 +79,9 @@ export function latestSummary(series: IndicatorSeries): LatestSummary | undefine
   const previous = String(Number(latest.period) - 1)
   const change = changeFromYearBefore(series, latest.period)
   let changeText: string | undefined
-  if (series.unit.display === 'percent') {
-    // A percent of a percent means nothing; say what the year before was.
+  if (series.unit.display === 'percent' || series.indicator === 'gdp_per_capita') {
+    // A percent of a percent means nothing, and PPS is not meant for measuring
+    // growth; say what the year before was.
     const before = values.find((point) => point.period === previous)
     changeText = before ? `Året før: ${formatValue(before.value, series.unit)}` : undefined
   } else if (change !== undefined) {

@@ -3,17 +3,13 @@
 // The frontend imports ONLY from this module and from ../contracts/indicator.
 // It must never need to import ../data/* or ../adapters/* directly.
 //
-// Active sources: `gdp_per_capita` is served by the World Bank adapter
-// (docs/DECISIONS.md DEC-007); `cpi_annual_total` and `population_total`
-// by the SSB adapter (DEC-010, DEC-015); `population_comparison` and
-// `population_growth` by the Eurostat adapter (DEC-019).
-// `sampleSource` is kept in the codebase for reversibility but is no longer
-// wired in here.
+// Active sources: comparisons between countries, GDP per capita included, come
+// from the Eurostat adapter (DEC-024); Norwegian series from the SSB adapter
+// (DEC-010, DEC-015). `sampleSource` is kept in the codebase for reversibility
+// but is not wired in here.
 //
-// `periodMode` (DEC-008) lets a caller pick the period window without knowing
-// any source's start/end years. It is a service concern and is stripped before
-// the source is called. The pilot default window belongs to the World Bank
-// route only (DEC-010): SSB indicators return their full series by default.
+// `periodMode` (DEC-008) is stripped before the source is called. Every source
+// now returns its full series by default.
 
 import type {
   GetIndicatorOptions,
@@ -22,7 +18,6 @@ import type {
   SourceReference,
 } from '../contracts/indicator'
 import { validateIndicatorSeries } from '../contracts/validate'
-import { WORLD_BANK_INDICATORS, worldBankReference, worldBankSource } from '../adapters/worldBank'
 import { EUROSTAT_INDICATORS, eurostatReference, eurostatSource } from '../adapters/eurostat'
 import { SSB_INDICATORS, ssbReference, ssbSource } from '../adapters/ssb'
 import type { IndicatorSource } from '../data/source'
@@ -57,13 +52,8 @@ export class IndicatorError extends Error {
 }
 
 /**
- * Period-window strategy, independent of any data source.
- *
- *  - `'default'` (or omitted): keep the technical pilot's 2015–2023 window; a
- *    bound the caller leaves unset is filled from it.
- *  - `'all'`: add no automatic `from` / `to` — the source returns its full
- *    available history. Explicit `from` / `to` are still honoured, and a missing
- *    opposite bound is *not* filled.
+ * `'all'` and `'default'` give the same full series since no source has a
+ * default window any more. Kept so callers need no change.
  */
 export type PeriodMode = 'default' | 'all'
 
@@ -76,30 +66,11 @@ export interface GetIndicatorDataOptions extends GetIndicatorOptions {
   periodMode?: PeriodMode
 }
 
-/**
- * The technical pilot's default period window. A pilot display choice, not a
- * methodological statement about the indicator. Without it a real source (World
- * Bank) returns its full history (~1960–).
- */
-const PILOT_PERIOD = { from: '2015', to: '2023' } as const
-
-/** Which source serves an indicator, and which default window (if any) it gets. */
-interface Route {
-  source: IndicatorSource
-  /** Applied for `periodMode: 'default'` per missing bound. None = full series. */
-  defaultWindow?: { readonly from: string; readonly to: string }
-}
-
-/**
- * Indicators owned by an explicit non-World-Bank source are listed here; every
- * other id keeps the original World Bank route (and its `not_found` behaviour),
- * so `gdp_per_capita` is unchanged. Own-key check on purpose: inherited names
- * such as `toString` are unknown ids, never SSB indicators.
- */
-function routeFor(id: IndicatorId): Route {
-  if (Object.hasOwn(SSB_INDICATORS, id)) return { source: ssbSource }
-  if (Object.hasOwn(EUROSTAT_INDICATORS, id)) return { source: eurostatSource }
-  return { source: worldBankSource, defaultWindow: PILOT_PERIOD }
+/** SSB ids go to SSB; everything else to Eurostat, which answers `not_found` for
+ * unknown ids. Own-key check on purpose: inherited names such as `toString` are
+ * unknown ids, never SSB indicators. */
+function routeFor(id: IndicatorId): IndicatorSource {
+  return Object.hasOwn(SSB_INDICATORS, id) ? ssbSource : eurostatSource
 }
 
 /**
@@ -118,19 +89,9 @@ export async function getIndicatorData(
   id: IndicatorId,
   options?: GetIndicatorDataOptions,
 ): Promise<IndicatorSeries> {
-  const { periodMode = 'default', ...contractOptions } = options ?? {}
+  const { periodMode: _periodMode, ...sourceOptions } = options ?? {}
 
-  const { source, defaultWindow } = routeFor(id)
-
-  // `periodMode` is a service concern and is never forwarded to the source.
-  const sourceOptions: GetIndicatorOptions =
-    periodMode === 'all' || !defaultWindow
-      ? { ...contractOptions }
-      : {
-          ...contractOptions,
-          from: contractOptions.from ?? defaultWindow.from,
-          to: contractOptions.to ?? defaultWindow.to,
-        }
+  const source = routeFor(id)
 
   let raw: IndicatorSeries | null
   try {
@@ -171,11 +132,6 @@ export interface IndicatorSourceEntry {
 /** Every indicator we publish with its source, without fetching. For «Kilder». */
 export function listIndicatorSources(): IndicatorSourceEntry[] {
   return [
-    ...Object.entries(WORLD_BANK_INDICATORS).map(([indicator, spec]) => ({
-      indicator,
-      title: spec.title,
-      reference: worldBankReference(spec),
-    })),
     ...Object.entries(SSB_INDICATORS).map(([indicator, spec]) => ({
       indicator,
       title: spec.title,

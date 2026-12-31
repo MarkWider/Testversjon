@@ -184,7 +184,7 @@ function Findings({ series, periodSelection }: { series: IndicatorSeries; period
       <div className="reading-notes">
         <p>{findings.latest}</p>
         <p>{findings.comparison}</p>
-        <p>Tallene er i løpende amerikanske dollar. Valutakurser og petroleumsinntekter kan gi store utslag, så grafen er ikke et direkte mål på produktivitet eller kjøpekraft.</p>
+        <p>Tallene er kjøpekraftsjustert (PPS). De egner seg til å sammenligne landene samme år, ikke til å måle vekst over tid. Petroleumsinntektene løfter Norges tall.</p>
       </div>
     </section>
   )

@@ -1,7 +1,5 @@
 // NETWORK TEST — run with `pnpm test:live`. Checks that the links we show
 // readers open, and that the exact-numbers link holds our latest value.
-// The World Bank's website refuses automated calls (403), so its page link is
-// checked by hand; its API is checked here.
 import { describe, expect, it } from 'vitest'
 import { getIndicatorData, listIndicatorSources } from './indicators'
 
@@ -45,9 +43,12 @@ describe('source links live', () => {
     expect(answers.map((r) => r.status)).toEqual([200, 200])
   })
 
-  it('gdp_per_capita: the World Bank API reports the series we link to', async () => {
-    const { source } = await getIndicatorData('gdp_per_capita')
-    expect(source.tableName).toBe('GDP per capita (current US$)')
-    expect(source.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  it('gdp_per_capita: Eurostat answers, and the table and terms open', async () => {
+    const series = await getIndicatorData('gdp_per_capita')
+    const { reference } = series.source
+    const answers = await Promise.all([fetch(reference!.tableUrl), fetch(reference!.licenseUrl)])
+    expect(answers.map((r) => r.status)).toEqual([200, 200])
+    expect(series.regions.map((r) => r.code)).toEqual(['NO', 'SE', 'DK'])
+    expect(series.points.filter((p) => p.value !== null).length).toBeGreaterThanOrEqual(93)
   })
 })

@@ -458,3 +458,39 @@ Bare lokale kontroller; hente utdragene direkte fra SSB.
 Consequences:
 PR-kontrollen blokkerer ikke merge før Human Owner slår på branch-beskyttelse for
 `main`. En feilet mandagskjøring krever at noen oppdaterer `facts.ts`.
+
+## DEC-024
+
+Decision:
+Sammenligninger mellom land bruker Eurostat. BNP per innbygger hentes fra
+`nama_10_pc` i kjøpekraftsstandard (PPS). Verdensbank-adapteren er fjernet.
+Erstatter DEC-007.
+
+Reason:
+Human Owner vil ha Eurostats harmoniserte tall fremfor OECD eller Verdensbanken.
+PPS er valgt av Claude Code fordi det korrigerer for prisnivå mellom landene.
+
+Alternatives:
+Verdensbanken (løpende USD), OECD, Eurostat i euro eller faste priser.
+
+Consequences:
+Sammenligninger begrenser seg i praksis til Europa. Trengs land utenfor
+Eurostats dekning, må kildevalget tas opp på nytt. PPS egner seg ikke til å
+måle vekst over tid.
+
+## DEC-025
+
+Decision:
+Agenten som lager en PR, kan selv kontrollere og merge den når test og bygg på
+PR-en er grønne. Review fra den andre agenten skjer når Human Owner ber om det.
+
+Reason:
+Human Owner vurderer at kryssreview tar for mye tid i denne fasen.
+
+Alternatives:
+Kryssreview av hver PR; etterkontroll av flere PR-er samlet.
+
+Consequences:
+Færre feil fanges. Gjennomgangen i issue #54 fant fem feil forfatteren ikke
+hadde sett. Egen gjennomgang skal ikke kalles uavhengig review. Vurderes på nytt
+før en offentlig lansering.
