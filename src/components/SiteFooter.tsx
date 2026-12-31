@@ -4,7 +4,11 @@ export default function SiteFooter() {
   return (
     <footer className="site-footer">
       <a className="wordmark" href="#/" aria-label="Norge i tall, til forsiden"><Logo /></a>
-      <p>Data om Norge, forklart.</p>
+      <nav aria-label="Om siden">
+        <a href="#/om">Om Norge i tall</a>
+        <a href="#/metode">Metode</a>
+        <a href="#/kilder">Kilder</a>
+      </nav>
     </footer>
   )
 }

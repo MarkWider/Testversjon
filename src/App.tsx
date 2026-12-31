@@ -4,17 +4,20 @@ import SiteHeader from './components/SiteHeader'
 import AreaPage from './pages/AreaPage'
 import EconomyPage from './pages/EconomyPage'
 import FrontPage from './pages/FrontPage'
-import { parseRoute, useHash, type Route } from './router'
+import InfoPage from './pages/InfoPage'
+import { INFO_PAGES, parseRoute, useHash, type Route } from './router'
 
 export function pageTitle(route: Route) {
   const name = route.page === 'topic' ? route.topic.name
     : route.page === 'area' ? route.area.name
-      : route.page === 'notfound' ? 'Fant ikke siden' : undefined
+      : route.page === 'info' ? INFO_PAGES[route.name]
+        : route.page === 'notfound' ? 'Fant ikke siden' : undefined
   return name ? `${name} | Norge i tall` : 'Norge i tall | Tall som forklarer Norge'
 }
 
 function Page({ route }: { route: Route }) {
   if (route.page === 'front') return <FrontPage />
+  if (route.page === 'info') return <InfoPage key={route.name} name={route.name} />
   if (route.page === 'area') return <AreaPage key={route.area.slug} area={route.area} />
   if (route.page === 'topic') return <EconomyPage params={route.params} />
   return (
