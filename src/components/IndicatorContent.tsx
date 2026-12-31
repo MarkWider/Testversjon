@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
 import IndicatorChart from '../charts/IndicatorChart'
 import { formatValue } from '../charts/formatValue'
-import { cpiFindings, describeIndicator, growthFindings, latestSummary, populationFindings, toLastCommonPeriod, type Findings as FindingsText } from './findings'
+import { describeIndicator, findingsFor, latestSummary, toLastCommonPeriod, type Findings as FindingsText } from './findings'
 
 export type IndicatorContentState =
   | { status: 'loading' }
@@ -360,9 +360,7 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
       </section>
       {series.indicator === 'gdp_per_capita'
         ? <Findings series={visibleSeries} periodSelection={periodSelection} />
-        : <Reading findings={series.indicator === 'population_total' ? populationFindings(visibleSeries)
-          : isGrowth ? growthFindings(visibleSeries, series)
-            : cpiFindings(visibleSeries)} />}
+        : <Reading findings={findingsFor(visibleSeries, series)} />}
       <AboutData series={series} />
     </>
   )

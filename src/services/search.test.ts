@@ -18,7 +18,7 @@ describe('search', () => {
 
   it('only links to pages that exist', () => {
     for (const entry of buildSearchIndex()) {
-      if (entry.href) expect(parseRoute(entry.href).page).not.toBe('notfound')
+      expect(parseRoute(entry.href).page).not.toBe('notfound')
     }
   })
 })

@@ -27,8 +27,11 @@ export function formatValue(value: number | null, unit: IndicatorUnit): string {
 
 export function formatCompactValue(value: number, unit: IndicatorUnit): string {
   const decimals = unit.decimals ?? 0
+  // «60k» next to a unit in thousands is easy to misread, so plain numbers
+  // below a million are written in full.
+  const compact = unit.display !== 'number' || Math.abs(value) >= 1_000_000
   const formatted = new Intl.NumberFormat(locale, {
-    notation: 'compact',
+    notation: compact ? 'compact' : 'standard',
     maximumFractionDigits: decimals,
   }).format(value)
 

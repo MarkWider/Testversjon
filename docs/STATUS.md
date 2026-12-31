@@ -4,15 +4,13 @@
 
 Appen er publisert på <https://markwider.github.io/Testversjon/> (DEC-012) med
 forsiden fra forslag C, de fire hovedmenyene, søk og infosider (DEC-020).
-Temasidene «Befolkning» og «Norsk økonomi» har grafer med klikkbare kildelenker.
-Helseandel og utslipp (DEC-021) og 18 korte utdrag (`src/services/facts.ts`) er
-klare, men vises ikke ennå.
+Alle 22 temasider kan åpnes. Befolkning, Norsk økonomi, Offentlig økonomi og
+Klima og utslipp har grafer; de 18 andre viser én kontrollert opplysning (DEC-022).
 
-Fra POC-planen (DEC-016) er A, B, C, D, E, F og H levert. **Oppgave G gjenstår:**
-vise helseutgifter, utslipp og de 18 utdragene, og fjerne alle «Kommer»-valg.
-Deretter lesertesten (milepæl 5).
+Oppgave A–H i POC-planen (DEC-016) er levert. **Neste er milepæl 5: lesertesten**
+med tre personer.
 
-A, B, D, E og F er merget av Claude Code på fullmakt fra Human Owner uten
+A, B, D, E, F og G er merget av Claude Code på fullmakt fra Human Owner uten
 uavhengig review (DEC-020).
 
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
@@ -88,8 +86,8 @@ Verdensbanken. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
 
 ## Next
 
-- Oppgave G i [POC-ROADMAP.md](POC-ROADMAP.md).
-- Uavhengig gjennomgang fra Codex av #37, #38, #40–#46 når det er kapasitet.
+- Lesertesten i [POC-ROADMAP.md](POC-ROADMAP.md), milepæl 5.
+- Uavhengig gjennomgang fra Codex av #37, #38 og alle fra #40 når det er kapasitet.
 - Human Owner leser tekstene på «Om», «Metode», temasidene og utdragene, og tar
   stilling til temafargen for «Stat og samfunn».
 

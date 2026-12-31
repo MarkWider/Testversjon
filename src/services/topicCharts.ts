@@ -15,8 +15,14 @@ const economy = (indicator: (typeof ECONOMY_MENU.items)[number]['id'], key: stri
   key, indicator, question, intro, label: ECONOMY_MENU.items.find((item) => item.id === indicator)!.label,
 })
 
-/** Keyed by topic slug. Every ready topic has at least one chart. */
-export const TOPIC_CHARTS: Record<string, readonly TopicChart[]> = {
+/** Keyed by topic slug. Topics not listed here show a short fact (facts.ts). */
+export const TOPIC_CHARTS: Partial<Record<string, readonly TopicChart[]>> = {
+  'offentlig-okonomi': [
+    { key: 'helse', indicator: 'health_expenditure_share', label: 'Helsens andel', question: 'Hvor stor andel av offentlige utgifter går til helse?', intro: 'Andelen er beregnet av oss fra SSBs tall for hele offentlig forvaltning. Begge beløpene står under grafen.' },
+  ],
+  'klima-og-utslipp': [
+    { key: 'utslipp', indicator: 'greenhouse_gas_emissions', label: 'Klimagassutslipp', question: 'Hvordan har norske klimagassutslipp endret seg siden 1990?', intro: 'Utslipp i tusen tonn CO2-ekvivalenter, fra Statistisk sentralbyrå.' },
+  ],
   befolkning: [
     { key: 'norge', indicator: 'population_total', label: 'Norge', question: 'Hvor mange bor i Norge?', intro: 'Folketallet 1. januar hvert år, fra Statistisk sentralbyrå.' },
     { key: 'land', indicator: 'population_growth', label: 'Sammenlign land', question: 'Vokser Norge raskere enn Sverige og Danmark?', intro: 'Årlig vekst i prosent, beregnet av oss fra Eurostats folketall for alle tre land.' },
@@ -28,4 +34,4 @@ export const TOPIC_CHARTS: Record<string, readonly TopicChart[]> = {
 }
 
 export const chartFor = (topic: string, key: string | null) =>
-  TOPIC_CHARTS[topic].find((chart) => chart.key === key) ?? TOPIC_CHARTS[topic][0]
+  TOPIC_CHARTS[topic]?.find((chart) => chart.key === key) ?? TOPIC_CHARTS[topic]?.[0]
