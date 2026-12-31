@@ -7,7 +7,10 @@ forsiden fra forslag C, de fire hovedmenyene, søk og infosider (DEC-020).
 Alle 22 temasider kan åpnes. Befolkning, Norsk økonomi, Offentlig økonomi og
 Klima og utslipp har grafer; de 18 andre viser én kontrollert opplysning (DEC-022).
 
-Oppgave A–H i POC-planen (DEC-016) er levert. **Neste er milepæl 5: lesertesten**
+Oppgave A–H i POC-planen (DEC-016) er levert. Etter planen er disse lagt til:
+[lesertest](LESERTEST.md), ukentlig ferskhetskontroll av de korte utdragene,
+test og bygg på alle PR-er, grafbiblioteket lastes ved behov, og
+[tilgjengelighetskontroll](TILGJENGELIGHET.md) (DEC-023). **Neste er milepæl 5: lesertesten**
 med tre personer.
 
 A, B, D, E, F og G er merget av Claude Code på fullmakt fra Human Owner uten
