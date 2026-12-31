@@ -6,6 +6,9 @@ Appen er publisert på <https://markwider.github.io/Testversjon/> (DEC-012).
 Human Owner har bekreftet at grafene virker på mobil. Neste produktsteg er
 forsiden i forslag C (DEC-013).
 
+Planen for POC-en (omfang, milepæler og oppgaver) ligger som utkast i
+[POC-ROADMAP.md](POC-ROADMAP.md).
+
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
 ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som
 referanse for videre utvikling.
