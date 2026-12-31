@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
 import IndicatorChart from '../charts/IndicatorChart'
 import { formatValue } from '../charts/formatValue'
-import { cpiFindings, describeIndicator, latestSummary, type Findings as FindingsText } from './findings'
+import { cpiFindings, describeIndicator, growthFindings, latestSummary, populationFindings, toLastCommonPeriod, type Findings as FindingsText } from './findings'
 
 export type IndicatorContentState =
   | { status: 'loading' }
@@ -305,7 +305,10 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
     return () => media.removeEventListener('change', sync)
   }, [])
 
-  const visibleSeries = filterSeries(series, periodSelection, visibleCodes)
+  // Growth is only compared over years every shown country has.
+  const isGrowth = series.indicator === 'population_growth'
+  const fullSeries = isGrowth ? toLastCommonPeriod({ ...series, regions: series.regions.filter((region) => visibleCodes.has(region.code)) }) : series
+  const visibleSeries = filterSeries(fullSeries, periodSelection, visibleCodes)
   const latestPeriod = getLatestObservedPeriod(visibleSeries)
 
   const toggleRegion = (code: RegionCode) => {
@@ -328,7 +331,7 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
           </div>
           <p className="unit">{series.unit.code}{series.subtitle ? ' / ' + series.subtitle : ''}</p>
         </div>
-        <Latest series={series} />
+        <Latest series={isGrowth ? toLastCommonPeriod(series) : series} />
         <div className="chart-controls" aria-label="Grafvalg">
           <fieldset>
             <legend>Periode</legend>
@@ -357,7 +360,9 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
       </section>
       {series.indicator === 'gdp_per_capita'
         ? <Findings series={visibleSeries} periodSelection={periodSelection} />
-        : <Reading findings={cpiFindings(visibleSeries)} />}
+        : <Reading findings={series.indicator === 'population_total' ? populationFindings(visibleSeries)
+          : isGrowth ? growthFindings(visibleSeries, series)
+            : cpiFindings(visibleSeries)} />}
       <AboutData series={series} />
     </>
   )

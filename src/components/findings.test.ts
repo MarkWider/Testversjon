@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IndicatorSeries } from '../contracts/indicator'
-import { changeFromYearBefore, cpiFindings, latestSummary } from './findings'
+import { changeFromYearBefore, cpiFindings, growthFindings, latestSummary, populationFindings, toLastCommonPeriod } from './findings'
 
 const cpi: IndicatorSeries = {
   indicator: 'cpi_annual_total', title: 'KPI',
@@ -26,5 +26,35 @@ describe('derived facts', () => {
     const gap = { ...cpi, points: cpi.points.filter((point) => point.period !== '2024') }
     expect(changeFromYearBefore(gap, '2025')).toBeUndefined()
     expect(latestSummary(gap)?.change).toBeUndefined()
+  })
+})
+
+const growth: IndicatorSeries = {
+  ...cpi, indicator: 'population_growth', unit: { code: 'prosent', display: 'percent', decimals: 2 },
+  regions: [{ code: 'NO', name: 'Norge' }, { code: 'SE', name: 'Sverige' }],
+  points: [
+    { region: 'NO', period: '2025', value: 0.8 }, { region: 'SE', period: '2025', value: 0.34 },
+    { region: 'NO', period: '2026', value: 0.59 }, { region: 'SE', period: '2026', value: null },
+  ],
+}
+
+describe('population', () => {
+  it('stops a comparison at the last common year and says why', () => {
+    const common = toLastCommonPeriod(growth)
+    expect(common.points.every((point) => point.period === '2025')).toBe(true)
+    const findings = growthFindings(common, growth)
+    expect(findings.heading).toBe('Norge vokste raskest til 1. januar 2025')
+    expect(findings.notes).toContain('Sverige mangler tall for 2026, så sammenligningen stopper i 2025.')
+  })
+
+  it('does not take a percent of a percent', () => {
+    expect(latestSummary(toLastCommonPeriod({ ...growth, regions: [growth.regions[0]] }))?.change).toBe('Året før: 0,80 %')
+  })
+
+  it('states the count and the yearly change for Norway', () => {
+    const total = { ...cpi, indicator: 'population_total', unit: { code: 'personer', display: 'number' as const } }
+    const findings = populationFindings(total)
+    expect(findings.heading).toBe('Norge hadde 100 innbyggere 1. januar 2025')
+    expect(findings.lead).toBe('Det var 3 flere enn ett år tidligere.')
   })
 })

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ThemeBadge } from '../components/Brand'
 import IndicatorContent, { type IndicatorContentState } from '../components/IndicatorContent'
+import SourceCheck from '../components/SourceCheck'
 import { IndicatorError, getIndicatorData, getSourceReference, type IndicatorId } from '../services/indicators'
 import { areaPath, topicPath, type Area, type Topic } from '../services/navigation'
 import { chartFor, TOPIC_CHARTS } from '../services/topicCharts'
@@ -48,6 +49,7 @@ export default function TopicPage({ area, topic, params }: { area: Area; topic: 
         <p className="intro">{selected.intro}</p>
       </section>
       <IndicatorPanel key={selected.indicator} indicator={selected.indicator} />
+      {topic.slug === 'befolkning' && <SourceCheck />}
     </>
   )
 }

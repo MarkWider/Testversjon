@@ -11,6 +11,10 @@ describe('theme page charts', () => {
     }
   })
 
+  it('compares countries with Eurostat only', () => {
+    expect(TOPIC_CHARTS.befolkning.map((chart) => chart.indicator)).toEqual(['population_total', 'population_growth'])
+  })
+
   it('falls back to the first chart for an unknown address', () => {
     expect(chartFor('norsk-okonomi', 'kpi').indicator).toBe('cpi_annual_total')
     expect(chartFor('norsk-okonomi', 'finnes-ikke').indicator).toBe('gdp_per_capita')

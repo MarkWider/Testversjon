@@ -4,7 +4,7 @@ import type { IndicatorSeries } from '../contracts/indicator'
 import { getIndicatorData, getSourceReference } from '../services/indicators'
 
 const FIGURES = [
-  { id: 'population_total', label: 'Folketall', period: (year: string) => `1. januar ${year}`, href: undefined },
+  { id: 'population_total', label: 'Folketall', period: (year: string) => `1. januar ${year}`, href: '#/mennesker-og-hverdag/befolkning?graf=norge' },
   { id: 'gdp_per_capita', label: 'BNP per innbygger', period: (year: string) => `${year}, løpende priser`, href: '#/okonomi-og-naringsliv/norsk-okonomi?graf=bnp' },
   { id: 'cpi_annual_total', label: 'Prisvekst', period: (year: string) => `${year}, beregnet fra KPI (årsgjennomsnitt)`, href: '#/okonomi-og-naringsliv/norsk-okonomi?graf=kpi' },
 ] as const
@@ -48,7 +48,7 @@ function Figure({ id, label, period, href }: (typeof FIGURES)[number]) {
 
   return (
     <li>
-      <h3>{href ? <a href={href}>{label}</a> : label}</h3>
+      <h3><a href={href}>{label}</a></h3>
       <p className="key-value">
         {series && latest ? figureValue(series) : state === 'loading' ? 'Laster …' : 'Ikke tilgjengelig'}
       </p>
