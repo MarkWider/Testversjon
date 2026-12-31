@@ -9,7 +9,7 @@ function createSeries(): IndicatorSeries {
   indicator: 'gdp_per_capita',
   title: 'BNP per innbygger',
   unit: { code: 'USD', display: 'currency', currency: 'USD' },
-  source: { id: 'worldbank', label: 'Verdensbanken', official: true, fetchedAt: '2026-07-13' },
+  source: { id: 'worldbank', label: 'Verdensbanken', official: true, updatedAt: '2026-07-13', fetchedAt: '2026-12-31T12:00:00Z' },
   regions: [{ code: 'NO', name: 'Norge' }, { code: 'SE', name: 'Sverige' }, { code: 'DK', name: 'Danmark' }],
    points: [
      ...periods.flatMap((period, index) => [

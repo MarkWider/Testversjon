@@ -66,7 +66,7 @@ Følg [AGENTS.md](../AGENTS.md) og [oppgavemalen](WORKING_MODEL.md). A–H er lo
 
 | ID | Oppgave | Avhenger av | Ferdig når |
 |---|---|---|---|
-| H | [Claude Code] Utvid datakontrakten med kildelenker | Ingen. Codex gjennomgår | Punktene under «Datakontrakten må avklares først» er avklart og notert i `docs/DECISIONS.md`. BNP og KPI leverer tabellkode, lenker og begge datoer etter [kildestandarden](sources/README.md), med tester. Folketall fra #33 tas med når den er merget. |
+| H | [Claude Code] Utvid datakontrakten med kildelenker | Ingen. Codex gjennomgår | Punktene under «Datakontrakten» er avklart og notert i `docs/DECISIONS.md`. BNP og KPI leverer tabellkode, lenker og begge datoer etter [kildestandarden](sources/README.md), med tester. Folketall fra #33 tas med når den er merget. |
 | A | [Codex] Bygg forside, felles meny og fire oversikter | Eier godkjenner #31 | Meny, oversikter og enkelt søk bruker én liste over områder og temaer. Bunnmenyen leder til «Om Norge i tall», «Metode» og «Kilder». Tastatur og berøring virker. Dagens Økonomi-meny erstattes. |
 | B | [Codex] Lag felles temaside | A og H | `src/App.tsx` og `src/components/` viser `gdp_per_capita` og `cpi_annual_total` på Norsk økonomi, med klikkbar kildelenke ved grafen og i «Om tallene». Direkte lenker åpner riktig indikator også etter omlasting under `/Testversjon/`. Samordne med [#20](https://github.com/MarkWider/Testversjon/issues/20). |
 | C | [Claude Code] Hent folketall fra Eurostat | H og #33 | Behold separate serier i `src/adapters/` og `src/services/`. Bruk `demo_pjan` med `freq=A, unit=NR, age=TOTAL, sex=T, geo=NO/SE/DK`. Lever folketall og beregnet årsvekst. Dokumenter uttrekk i `docs/sources/`. |
@@ -75,16 +75,9 @@ Følg [AGENTS.md](../AGENTS.md) og [oppgavemalen](WORKING_MODEL.md). A–H er lo
 | F | [Claude Code] Dokumenter 18 korte utdrag | Temalisten i NAVIGATION.md | Hvert utdrag har en etterprøvbar opplysning med periode, enhet, lenke til tabellen og kontrolldato, lagret samlet. Gjenbruk eksisterende tall der de passer. |
 | G | [Codex] Fullfør de øvrige temasidene | B, D, E og F | Vis begge nye grafer og 18 korte sider. «Kilder» lister alle tabeller i bruk, bygget av samme opplysninger som grafene. Sjekk alle 22 inngangene, søk på «KPI» og «helseutgifter», og følg relaterte lenker fra begge områdene. |
 
-**Datakontrakten må avklares først (oppgave H)**
+**Datakontrakten (oppgave H)**
 
-`IndicatorSeries` i `src/contracts/` er formatet appen får data i. Det endres bare etter forslag og gjennomgang ([DEC-004](DECISIONS.md#dec-004)). Planen krever fire ting formatet ikke har i dag:
-
-- **Kildelenker.** Formatet har kildens navn som tekst. Det trenger egne felt for tabellkode, lenke til tabellen og lenke til de eksakte tallene.
-- **«Oppdatert» hos utgiver.** Formatet har bare hentetidspunktet (`fetchedAt`), og for Verdensbanken inneholder det feltet utgiverens dato.
-- **Metodebrudd.** Et datapunkt har ingen merking for brudd.
-- **Begge beløpene bak helseandelen.** En serie har én verdi per land og periode. Beløpene kan leveres som egne indikatorer uten å endre formatet.
-
-Folketall for tre land kan leveres som en egen indikator ved siden av `population_total`. Det krever ingen endring av formatet.
+Avklart i [DEC-018](DECISIONS.md#dec-018): formatet har egne felt for kildelenker og for utgiverens dato. Metodebrudd får et felt når en kilde oppgir brudd. Beløpene bak helseandelen og folketallet for tre land leveres som egne indikatorer.
 
 **Felles krav til grafene**
 

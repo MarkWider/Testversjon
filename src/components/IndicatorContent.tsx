@@ -206,7 +206,7 @@ function AboutData({ series }: { series: IndicatorSeries }) {
       <summary>Om tallene</summary>
       <div>
         <p><strong>Definisjon:</strong> {isCpi ? 'Konsumprisindeksens totalindeks for Norge, som årsgjennomsnitt. Verdiene er indeksnivå, ikke prosentvis prisvekst.' : 'BNP per innbygger i løpende amerikanske dollar.'}</p>
-        <p><strong>Kilde:</strong> {series.source.label}{series.source.fetchedAt ? (isCpi ? ', hentet ' : ', sist oppdatert ') + series.source.fetchedAt : ''}.</p>
+        <p><strong>Kilde:</strong> {series.source.label}{series.source.updatedAt ? `, sist oppdatert ${series.source.updatedAt.slice(0, 10)}` : ''}{series.source.fetchedAt ? `, hentet ${series.source.fetchedAt.slice(0, 10)}` : ''}.</p>
         <p><strong>Forbehold:</strong> {isCpi ? 'Indeksen viser et samlet prisnivå. Ulike husholdninger kan oppleve prisendringer forskjellig.' : 'Valutakurser og petroleumsinntekter påvirker sammenligningen. Indikatoren kan ikke alene si noe sikkert om produktivitet eller kjøpekraft.'}</p>
       </div>
     </details>
@@ -214,15 +214,17 @@ function AboutData({ series }: { series: IndicatorSeries }) {
 }
 
 function ChartSource({ source }: { source: IndicatorSeries['source'] }) {
-  const sourceDate = source.fetchedAt ? new Date(source.fetchedAt) : undefined
+  // The publisher's own date when we have it, otherwise when we fetched.
+  const dateTime = source.updatedAt ?? source.fetchedAt
+  const sourceDate = dateTime ? new Date(dateTime) : undefined
   const validDate = sourceDate && !Number.isNaN(sourceDate.getTime()) ? sourceDate : undefined
   return (
     <p className="data-notice">
-      {validDate && source.id === 'worldbank' && (
-        <span className="fersk">Oppdatert <time dateTime={source.fetchedAt}>{sourceDateFormat.format(validDate)}</time></span>
+      {validDate && source.updatedAt && (
+        <span className="fersk">Oppdatert <time dateTime={dateTime}>{sourceDateFormat.format(validDate)}</time></span>
       )}
-      {validDate && source.id === 'ssb' && (
-        <span>Hentet <time dateTime={source.fetchedAt}>{sourceDateFormat.format(validDate)}</time></span>
+      {validDate && !source.updatedAt && (
+        <span>Hentet <time dateTime={dateTime}>{sourceDateFormat.format(validDate)}</time></span>
       )}
       <span className="source-label">Kilde: {source.label}</span>
     </p>

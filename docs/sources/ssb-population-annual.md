@@ -37,7 +37,7 @@ endres.
 
 ## Begrensninger
 
-- Bare hele landet. `source.fetchedAt` er hentetid, ikke SSBs oppdateringsdato.
+- Bare hele landet. `source.fetchedAt` er hentetid; SSBs dato er `source.updatedAt`.
 - Lang serie: endringer i grenser og registreringsmetode over 200 år er ikke
   korrigert av oss.
 - «Hele perioden» gir 211 punkter; frontend bør velge et fornuftig standardutsnitt.

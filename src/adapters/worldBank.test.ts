@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { validateIndicatorSeries } from '../contracts/validate'
 import { IndicatorError } from '../services/indicators'
 import {
+  WORLD_BANK_INDICATORS,
   createWorldBankSource,
+  worldBankReference,
   fetchWorldBankSeries,
   normalizeWorldBank,
   parseWorldBankPayload,
@@ -100,7 +102,9 @@ describe('normalizeWorldBank', () => {
       id: 'worldbank',
       label: 'Verdensbanken',
       official: true,
-      fetchedAt: '2026-07-13',
+      updatedAt: '2026-07-13',
+      tableName: 'GDP per capita (current US$)',
+      reference: worldBankReference(WORLD_BANK_INDICATORS.gdp_per_capita),
     })
   })
 

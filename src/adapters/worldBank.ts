@@ -20,6 +20,7 @@ import type {
   IndicatorSeries,
   IndicatorUnit,
   RegionMeta,
+  SourceReference,
 } from '../contracts/indicator'
 import { validateIndicatorSeries } from '../contracts/validate'
 import { withinPeriodRange, sortPointsByPeriodThenRegion } from '../data/period'
@@ -32,6 +33,7 @@ import { IndicatorError } from '../services/indicators'
 const WORLD_BANK_API = 'https://api.worldbank.org/v2'
 const SOURCE_ID = 'worldbank'
 const SOURCE_LABEL = 'Verdensbanken'
+const LICENSE_URL = 'https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets'
 /** Generous page size so a single request covers this pilot's volume. */
 const PER_PAGE = 1000
 
@@ -72,6 +74,20 @@ const REGION_TABLE: ReadonlyArray<RegionMeta & { iso3: string }> = [
 const REGION_BY_ISO3 = new Map(REGION_TABLE.map((r) => [r.iso3, r]))
 const REGION_ORDER = REGION_TABLE.map((r) => r.code)
 
+/**
+ * Links back to the World Bank. Its page shows chart and numbers for the
+ * countries in `locations`; there is no separate readable data link.
+ */
+export function worldBankReference(spec: WorldBankIndicatorSpec): SourceReference {
+  return {
+    publisher: SOURCE_LABEL,
+    tableId: spec.wbCode,
+    linkText: `Verdensbanken, ${spec.wbCode}`,
+    tableUrl: `https://data.worldbank.org/indicator/${spec.wbCode}?locations=${REGION_ORDER.join('-')}`,
+    licenseUrl: LICENSE_URL,
+  }
+}
+
 // --- World Bank response shapes ------------------------------------------------
 
 interface WorldBankMeta {
@@ -98,6 +114,8 @@ export interface WorldBankPayload {
 export interface WorldBankDeps {
   /** Fetch and JSON-parse a URL. Injectable so unit tests stay offline. */
   fetchJson?: (url: string) => Promise<unknown>
+  /** Clock for `source.fetchedAt`. Injectable so tests are deterministic. */
+  now?: () => Date
 }
 
 // --- pure: parse + validate the raw envelope ---------------------------------
@@ -181,11 +199,13 @@ export function parseWorldBankPayload(payload: unknown): WorldBankPayload {
 /**
  * Map a parsed World Bank payload onto an {@link IndicatorSeries}. Unknown
  * countries are dropped; `null` values are kept as contract gaps; points are
- * returned sorted (period ascending, then canonical region order).
+ * returned sorted (period ascending, then canonical region order). `fetchedAt`
+ * is the actual retrieval time.
  */
 export function normalizeWorldBank(
   payload: WorldBankPayload,
   indicatorId: IndicatorId,
+  fetchedAt?: string,
 ): IndicatorSeries {
   const spec = worldBankSpecFor(indicatorId)
   if (!spec) {
@@ -211,6 +231,8 @@ export function normalizeWorldBank(
     )
   }
 
+  const tableName = payload.rows.find((row) => row.indicator.value)?.indicator.value
+
   const regions: RegionMeta[] = REGION_TABLE.filter((r) =>
     seenRegionCodes.has(r.code),
   ).map((r) => ({ code: r.code, name: r.name }))
@@ -224,9 +246,11 @@ export function normalizeWorldBank(
       id: SOURCE_ID,
       label: SOURCE_LABEL,
       official: true,
-      // World Bank's own "data last refreshed" date. Deterministic for a
-      // snapshot pipeline and more meaningful than wall-clock fetch time.
-      ...(payload.meta.lastupdated ? { fetchedAt: payload.meta.lastupdated } : {}),
+      ...(fetchedAt ? { fetchedAt } : {}),
+      // World Bank's own "data last refreshed" date.
+      ...(payload.meta.lastupdated ? { updatedAt: payload.meta.lastupdated } : {}),
+      ...(tableName ? { tableName } : {}),
+      reference: worldBankReference(spec),
     },
     regions,
     points: sortPointsByPeriodThenRegion(points, REGION_ORDER),
@@ -326,7 +350,8 @@ export async function fetchWorldBankSeries(
     rows.push(...next.rows)
   }
 
-  let series = normalizeWorldBank({ meta: first.meta, rows }, indicatorId)
+  const now = deps?.now ?? (() => new Date())
+  let series = normalizeWorldBank({ meta: first.meta, rows }, indicatorId, now().toISOString())
 
   // Client-side range trim (covers a one-sided from/to that buildUrl skipped).
   if (options?.from !== undefined || options?.to !== undefined) {

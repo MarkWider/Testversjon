@@ -53,6 +53,34 @@ export interface RegionMeta {
   name: string
 }
 
+/**
+ * How a reader finds the numbers again at the publisher (DEC-017,
+ * docs/sources/README.md). Built by the adapter from the same table code and
+ * selection as the data request, so it is also available without fetching.
+ */
+export interface SourceReference {
+  /** Publisher name, e.g. "Statistisk sentralbyrå". */
+  publisher: string
+  /** The publisher's own table or series code, e.g. "14701". */
+  tableId: string
+  /** Ready-made link text that says where the link goes, e.g. "SSB, tabell 14701". */
+  linkText: string
+  /** The table's page at the publisher. */
+  tableUrl: string
+  /** Exactly the numbers we use, readable in a browser, if the publisher offers it. */
+  dataUrl?: string
+  /** The publisher's terms for reuse. */
+  licenseUrl: string
+}
+
+/** One choice made in the publisher's table, in the publisher's own words. */
+export interface SourceSelection {
+  /** e.g. "vare- og tjenestegruppe" */
+  label: string
+  /** e.g. "I alt" */
+  value: string
+}
+
 /** Where the series' data came from. */
 export interface SourceMeta {
   /** Source id, e.g. "sample", "ssb", "oecd". */
@@ -61,8 +89,16 @@ export interface SourceMeta {
   label: string
   /** True only for official statistics. The sample source is false. */
   official: boolean
-  /** ISO 8601 timestamp; set when fetched from a live source. */
+  /** When WE retrieved the data (ISO 8601). Same meaning for every source. */
   fetchedAt?: string
+  /** When the PUBLISHER last updated the data (ISO 8601 date or timestamp). */
+  updatedAt?: string
+  /** The table's full name as given by the publisher in the response. */
+  tableName?: string
+  /** What was selected in the table, from the response. */
+  selection?: SourceSelection[]
+  /** Links back to the publisher. Every live source sets this. */
+  reference?: SourceReference
 }
 
 /**

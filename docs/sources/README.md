@@ -41,8 +41,17 @@ Gjelder alle tall i Norge i tall: grafer, nøkkeltall og korte faktasider
 
 ## Status
 
-Ikke bygget ennå. Appen viser i dag kildenavnet som tekst uten lenke. Datalaget
-bygges i oppgave H og visningen i oppgave B i [POC-ROADMAP.md](../POC-ROADMAP.md).
+Datalaget leverer lenkene (DEC-018). Appen viser fortsatt kildenavnet som tekst;
+visningen bygges i oppgave B i [POC-ROADMAP.md](../POC-ROADMAP.md).
+
+| Trenger | Bruk |
+|---|---|
+| Lenke, tabellnavn, utvalg og datoer ved en graf | `series.source` fra `getIndicatorData()` |
+| Lenke når kilden ikke svarer | `getSourceReference(id)` |
+| Alle tabeller til siden «Kilder» | `listIndicatorSources()` |
+
+Alle tre ligger i `src/services/indicators.ts`. Lenketeksten er ferdig i
+`reference.linkText`.
 
 ## Kildenotater
 

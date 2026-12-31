@@ -67,9 +67,7 @@ konsument, men leveres ikke her.
 | Siste ende-til-ende-kall (live-test) | `2026-10-31T16:11:50Z` |
 | `source.fetchedAt` i serien | Faktisk hentetid (ISO 8601), ikke SSBs `updated` |
 
-Kontrakten har bare `fetchedAt`. SSBs `updated` er tilgjengelig som
-`parseSsbPayload(...).updated`, men ikke i `IndicatorSeries`. Å eksponere den krever
-en kontraktendring (DEC-004) og er ikke gjort.
+SSBs `updated` leveres som `source.updatedAt` (DEC-018).
 
 ## Kontroll mot SSB
 

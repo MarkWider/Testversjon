@@ -1,0 +1,97 @@
+// The source standard (docs/sources/README.md, DEC-017): every published
+// indicator links to the table its numbers actually come from.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { validateIndicatorSeries } from '../contracts/validate'
+import { getIndicatorData, getSourceReference, listIndicatorSources } from './indicators'
+import cpi from '../adapters/__fixtures__/ssb.cpiAnnualTotal.json'
+import population from '../adapters/__fixtures__/ssb.populationTotal.json'
+import gdp from '../adapters/__fixtures__/worldBank.gdpPerCapita.json'
+
+/** Real responses per indicator, with the table code the RESPONSE reports. */
+const RESPONSES: Record<string, { body: unknown; tableId: string }> = {
+  cpi_annual_total: { body: cpi, tableId: cpi.extension.px.tableid },
+  population_total: { body: population, tableId: population.extension.px.tableid },
+  gdp_per_capita: {
+    body: gdp,
+    tableId: (gdp[1] as Array<{ indicator: { id: string } }>)[0].indicator.id,
+  },
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+/** Fetch through the service and record the request URL. */
+async function load(id: string) {
+  const fetchMock = vi.fn((_url: string) =>
+    Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(RESPONSES[id].body) }),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  const series = await getIndicatorData(id, { periodMode: 'all' })
+  return { series, requestUrl: new URL(String(fetchMock.mock.calls[0][0])) }
+}
+
+describe('source references', () => {
+  it('has a recorded response for every published indicator', () => {
+    // Fails when an indicator is added without being covered below.
+    expect(listIndicatorSources().map((s) => s.indicator).sort()).toEqual(Object.keys(RESPONSES).sort())
+  })
+
+  it.each(Object.keys(RESPONSES))('%s links to the table the data came from', async (id) => {
+    const { series, requestUrl } = await load(id)
+    const { reference, tableName, updatedAt, fetchedAt } = series.source
+    const { tableId } = RESPONSES[id]
+
+    expect(reference).toEqual(getSourceReference(id))
+    expect(reference?.tableId).toBe(tableId)
+    expect(reference?.linkText).toContain(tableId)
+    expect(new URL(reference!.tableUrl).pathname.split('/')).toContain(tableId)
+    expect(requestUrl.pathname.split('/')).toContain(tableId)
+    expect(tableName).toBeTruthy()
+    expect(updatedAt).toBeTruthy()
+    expect(fetchedAt).toBeTruthy()
+    expect(validateIndicatorSeries(series)).toEqual([])
+  })
+
+  it.each(['cpi_annual_total', 'population_total'])('%s: the exact-numbers link has the same selection as the request', async (id) => {
+    const { series, requestUrl } = await load(id)
+    const dataUrl = new URL(series.source.reference!.dataUrl!)
+    expect(dataUrl.origin + dataUrl.pathname).toBe(requestUrl.origin + requestUrl.pathname)
+    const choices = (url: URL) =>
+      [...url.searchParams].filter(([key]) => key.startsWith('valuecodes') && key !== 'valuecodes[Tid]')
+    expect(choices(dataUrl)).toEqual(choices(requestUrl))
+    expect(dataUrl.searchParams.get('outputFormat')).toBe('html')
+  })
+
+  it('starts the population link in the same year as the series', async () => {
+    const { series } = await load('population_total')
+    const dataUrl = new URL(series.source.reference!.dataUrl!)
+    expect(dataUrl.searchParams.get('valuecodes[Tid]')).toBe(`from(${series.points[0].period})`)
+  })
+
+  it('links to the countries we show from the World Bank', async () => {
+    const { series } = await load('gdp_per_capita')
+    const url = new URL(series.source.reference!.tableUrl)
+    expect(url.searchParams.get('locations')?.split('-')).toEqual(series.regions.map((r) => r.code))
+  })
+
+  it.each(['unknown', 'toString', '__proto__'])('has no reference for "%s"', (id) => {
+    expect(getSourceReference(id)).toBeUndefined()
+  })
+})
+
+describe('contract validation of source metadata', () => {
+  it.each([
+    ['tableUrl', undefined],
+    ['tableUrl', 'http://www.ssb.no/'],
+    ['dataUrl', 'javascript:alert(1)'],
+    ['linkText', ''],
+  ])('rejects reference.%s = %s', async (key, value) => {
+    const { series } = await load('cpi_annual_total')
+    const reference = { ...series.source.reference, [key]: value }
+    expect(validateIndicatorSeries({ ...series, source: { ...series.source, reference } })).toHaveLength(1)
+  })
+
+  it('rejects an unreadable publisher date', async () => {
+    const { series } = await load('cpi_annual_total')
+    expect(validateIndicatorSeries({ ...series, source: { ...series.source, updatedAt: 'i går' } })).toHaveLength(1)
+  })
+})

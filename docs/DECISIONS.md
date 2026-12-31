@@ -344,3 +344,24 @@ Kildenavn som tekst (dagens løsning); lenker skrevet for hånd i grensesnittet.
 Consequences:
 `SourceMeta` utvides i oppgave H, med forslag og gjennomgang etter DEC-004.
 Nye indikatorer merges ikke uten kildelenke når utvidelsen er på plass.
+
+## DEC-018
+
+Decision:
+`SourceMeta` får fire valgfrie felt: `updatedAt` (utgiverens dato), `tableName`,
+`selection` og `reference` (tabellkode, lenketekst, lenker og lisens).
+`fetchedAt` betyr nå hentetid for alle kilder. Metodebrudd får ikke eget felt nå.
+Beløpene bak helseandelen leveres som egne indikatorer.
+
+Reason:
+DEC-017 krever lenker som følger dataene. `fetchedAt` betydde utgiverens dato for
+Verdensbanken og hentetid for SSB. Eurostat `demo_pjan` har ingen statusmerking
+for Norge, Sverige og Danmark 1960–2025 (kontrollert 31. desember 2026), så et
+felt for metodebrudd ville stått tomt.
+
+Alternatives:
+Lenker i grensesnittet; flere kilder per serie (DEC-005); et bruddfelt på forhånd.
+
+Consequences:
+Bare tillegg i kontrakten. Grensesnittet leser «Oppdatert» fra `updatedAt`. Et
+bruddfelt foreslås når en kilde faktisk oppgir brudd.

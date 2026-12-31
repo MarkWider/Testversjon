@@ -8,7 +8,7 @@ forsiden i forslag C (DEC-013).
 
 Planen for POC-en er vedtatt (DEC-016) og ligger i
 [POC-ROADMAP.md](POC-ROADMAP.md). Neste oppgaver er menyutkastet (#31) og
-kildelenker i datakontrakten (oppgave H).
+visning av kildelenkene (oppgave B).
 
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
 ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som
@@ -88,8 +88,7 @@ Verdensbanken. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
   ikke etablert; senere automatisering vurderes først ved reelt behov.
 - Velg neste produktoppgave med Human Owner. Eurostat, OECD, resolver og
   fler-kilde-`source` er senere forslag, ikke igangsatte oppgaver eller
-  vedtatte kontraktendringer. `SourceMeta.updatedAt` (SSBs `updated`) er et
-  mulig kontraktforslag, ikke vedtatt (DEC-004).
+  vedtatte kontraktendringer.
 - Koordinert opprydding: `src/data/gdpPerCapita.ts` + `gdpPerCapita.test.ts`
   fjernes av datalag-eier (ikke lenger importert av produksjonskode).
 
@@ -102,10 +101,8 @@ Verdensbanken. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
 - `worldBankSource` bruker global `fetch` ved runtime. Tester stubber `fetch`.
   En senere build-time snapshot injiserer `fetchJson` via
   `createWorldBankSource({ fetchJson })`.
-- `source.fetchedAt` fra World Bank er kildens `lastupdated` (dato, ikke
-  klokkeslett) — bevisst valg for determinisme.
-- `source.fetchedAt` fra SSB er faktisk hentetid (ISO 8601), i motsetning til World
-  Bank (kildens `lastupdated`). SSBs `updated` er ikke i kontrakten.
+- `source.fetchedAt` er hentetid og `source.updatedAt` er utgiverens dato, for alle
+  kilder (DEC-018).
 - SSB-indikatoren returnerer hele serien som standard (ingen pilotvindu). SSB
   bruker 2025=100 (COICOP 2018); endres basisår, feiler adapteren med `invalid`.
 - `src/data/sampleSource.ts` slår opp id med `SERIES_BY_ID[id]` (arvede navn som

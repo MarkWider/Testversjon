@@ -43,7 +43,7 @@ fjernes av datalag-eier når migreringen er koordinert ferdig.
 `https://api.worldbank.org/v2/country/{iso3;iso3}/indicator/{code}?format=json`
 (ingen nøkkel, CORS) og normaliserer til `IndicatorSeries`: `countryiso3code` →
 `RegionCode` via en fast tabell, `date` → `period`, `value` (kan være `null`) →
-`value`, `meta.lastupdated` → `source.fetchedAt`. Ukjente land droppes; `points`
+`value`, `meta.lastupdated` → `source.updatedAt`. Ukjente land droppes; `points`
 sorteres.
 
 **`worldBankSource` er den aktive kilden for `gdp_per_capita`** (DEC-007).

@@ -8,6 +8,7 @@ import {
   fetchSsbSeries,
   normalizeSsb,
   parseSsbPayload,
+  ssbReference,
 } from './ssb'
 // Real, unmodified SSB response captured 2026-10-31T16:07:27Z from
 //   https://data.ssb.no/api/pxwebapi/v2/tables/14701/data?lang=no&outputFormat=json-stat2
@@ -170,6 +171,13 @@ describe('normalizeSsb', () => {
       label: 'Statistisk sentralbyrå, tabell 14701',
       official: true,
       fetchedAt: FETCHED_AT,
+      updatedAt: '2026-02-10T07:00:00Z',
+      tableName: 'Konsumprisindeks, etter vare- og tjenestegruppe og år',
+      selection: [
+        { label: 'statistikkvariabel', value: 'Konsumprisindeks (2025=100)' },
+        { label: 'vare- og tjenestegruppe', value: 'I alt' },
+      ],
+      reference: ssbReference(SSB_INDICATORS[ID]),
     })
   })
 
