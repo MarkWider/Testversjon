@@ -40,6 +40,8 @@ er en sekundærrolle.
 
 - Funksjonaliteten virker og relevante tester er kjørt.
 - Akseptansekriterier og mobil/desktop-adferd er kontrollert når relevant.
+- Når tall eller datakilder endres, er kildelenker og kildenotat oppdatert i
+  samme PR etter [`docs/sources/README.md`](docs/sources/README.md).
 - Dokumentasjon, beslutninger og status er oppdatert.
 - Kjente problemer og risikoer er eksplisitte.
 - Endringen er forståelig for en uavhengig reviewer.
