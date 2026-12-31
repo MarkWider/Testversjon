@@ -168,7 +168,7 @@ describe('IndicatorContent', () => {
     expect(markup).toContain('Årsgjennomsnitt')
     expect(markup).toContain('Hele perioden')
     expect(markup).toContain('2025')
-    expect(markup).toContain('hentet 2026-10-31')
+    expect(markup).toContain('hentet 31. oktober 2026')
     expect(markup).toMatch(/Hentet <time datetime="2026-10-31T12:00:00Z">/i)
     expect(markup).not.toContain('class="fersk"')
     expect(markup).not.toContain('BNP per innbygger')
@@ -176,5 +176,41 @@ describe('IndicatorContent', () => {
     expect(markup).not.toContain('Sverige')
     expect(markup).not.toContain('Danmark')
     expect(markup).not.toContain('kjøpekraft')
+  })
+})
+
+describe('source links', () => {
+  const reference = {
+    publisher: 'Statistisk sentralbyrå',
+    tableId: '14701',
+    linkText: 'SSB, tabell 14701',
+    tableUrl: 'https://www.ssb.no/statbank/table/14701/',
+    dataUrl: 'https://data.ssb.no/exact',
+    licenseUrl: 'https://www.ssb.no/diverse/lisens',
+  }
+  const render = (state: Parameters<typeof IndicatorContent>[0]['state']) =>
+    renderToStaticMarkup(<IndicatorContent onRetry={() => undefined} state={state} />)
+
+  it('links to the table by the chart, and to table, exact numbers and terms in «Om tallene»', () => {
+    const markup = render({ status: 'success', series: { ...series, source: {
+      ...series.source, reference, tableName: 'Konsumprisindeks, etter gruppe', selection: [{ label: 'gruppe', value: 'I alt' }],
+    } } })
+    const [chart, about] = markup.split('class="about-data"')
+    expect(chart).toMatch(/Kilde: <a[^>]*href="https:\/\/www\.ssb\.no\/statbank\/table\/14701\/"[^>]*>SSB, tabell 14701/)
+    expect(chart).toContain('Tall for 1995–2024')
+    for (const url of [reference.tableUrl, reference.dataUrl, reference.licenseUrl]) {
+      expect(about).toContain(`href="${url}"`)
+    }
+    expect(about).toContain('Konsumprisindeks, etter gruppe')
+    expect(about).toContain('gruppe: I alt')
+  })
+
+  it('still links to the source when the data cannot be loaded', () => {
+    const markup = render({ status: 'error', message: 'Kilden er utilgjengelig.', reference })
+    expect(markup).toContain(`href="${reference.tableUrl}"`)
+  })
+
+  it('shows the source as text when there is no reference', () => {
+    expect(render({ status: 'success', series })).not.toContain('source-link')
   })
 })

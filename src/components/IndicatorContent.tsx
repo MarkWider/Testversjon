@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import type { IndicatorSeries, RegionCode } from '../contracts/indicator'
+import { useEffect, useState, type ReactNode } from 'react'
+import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
 import IndicatorChart from '../charts/IndicatorChart'
 import { formatValue } from '../charts/formatValue'
 
 export type IndicatorContentState =
   | { status: 'loading' }
-  | { status: 'error'; message: string }
+  | { status: 'error'; message: string; reference?: SourceReference }
   | { status: 'success'; series: IndicatorSeries }
 
 export type PeriodSelection = 10 | 25 | 'all'
@@ -19,6 +19,26 @@ const periodLabels: Array<{ value: PeriodSelection; label: string }> = [
 const sourceDateFormat = new Intl.DateTimeFormat('nb-NO', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
 })
+
+function formatSourceDate(value: string | undefined) {
+  const date = value ? new Date(value) : undefined
+  return date && !Number.isNaN(date.getTime()) ? sourceDateFormat.format(date) : undefined
+}
+
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a className="source-link" href={href} target="_blank" rel="noopener noreferrer">
+      {children}<span className="visually-hidden"> (åpnes i ny fane)</span>
+    </a>
+  )
+}
+
+/** First and last observed period of the whole series, e.g. "2000–2025". */
+function periodSpan(series: IndicatorSeries) {
+  const periods = selectRecentPeriods(series.points, 'all')
+  if (periods.length === 0) return undefined
+  return periods.length === 1 ? periods[0] : `${periods[0]}–${periods.at(-1)}`
+}
 
 export function selectRecentPeriods(points: IndicatorSeries['points'], selection: PeriodSelection) {
   const periods = [...new Set(points.filter((point) => point.value !== null).map((point) => point.period))].sort()
@@ -201,32 +221,46 @@ function DataTable({ series }: { series: IndicatorSeries }) {
 
 function AboutData({ series }: { series: IndicatorSeries }) {
   const isCpi = series.indicator === 'cpi_annual_total'
+  const { source } = series
+  const { reference } = source
+  const updated = formatSourceDate(source.updatedAt)
+  const fetched = formatSourceDate(source.fetchedAt)
   return (
     <details className="about-data">
       <summary>Om tallene</summary>
       <div>
         <p><strong>Definisjon:</strong> {isCpi ? 'Konsumprisindeksens totalindeks for Norge, som årsgjennomsnitt. Verdiene er indeksnivå, ikke prosentvis prisvekst.' : 'BNP per innbygger i løpende amerikanske dollar.'}</p>
-        <p><strong>Kilde:</strong> {series.source.label}{series.source.updatedAt ? `, sist oppdatert ${series.source.updatedAt.slice(0, 10)}` : ''}{series.source.fetchedAt ? `, hentet ${series.source.fetchedAt.slice(0, 10)}` : ''}.</p>
+        <p><strong>Kilde:</strong> {reference ? <ExternalLink href={reference.tableUrl}>{reference.linkText}</ExternalLink> : source.label}{updated && `, sist oppdatert ${updated}`}{fetched && `, hentet ${fetched}`}.</p>
+        {source.tableName && <p><strong>Tabell:</strong> {source.tableName}.</p>}
+        {source.selection && <p><strong>Utvalg:</strong> {source.selection.map(({ label, value }) => `${label}: ${value}`).join('; ')}.</p>}
+        {reference?.dataUrl && <p><strong>Finn igjen tallene:</strong> <ExternalLink href={reference.dataUrl}>Se akkurat tallene vi bruker hos {reference.publisher}</ExternalLink></p>}
+        {reference && <p><strong>Lisens:</strong> <ExternalLink href={reference.licenseUrl}>Vilkår for bruk hos {reference.publisher}</ExternalLink></p>}
         <p><strong>Forbehold:</strong> {isCpi ? 'Indeksen viser et samlet prisnivå. Ulike husholdninger kan oppleve prisendringer forskjellig.' : 'Valutakurser og petroleumsinntekter påvirker sammenligningen. Indikatoren kan ikke alene si noe sikkert om produktivitet eller kjøpekraft.'}</p>
       </div>
     </details>
   )
 }
 
-function ChartSource({ source }: { source: IndicatorSeries['source'] }) {
+function ChartSource({ series }: { series: IndicatorSeries }) {
+  const { source } = series
   // The publisher's own date when we have it, otherwise when we fetched.
-  const dateTime = source.updatedAt ?? source.fetchedAt
-  const sourceDate = dateTime ? new Date(dateTime) : undefined
-  const validDate = sourceDate && !Number.isNaN(sourceDate.getTime()) ? sourceDate : undefined
+  const updated = formatSourceDate(source.updatedAt)
+  const fetched = formatSourceDate(source.fetchedAt)
+  const span = periodSpan(series)
   return (
     <p className="data-notice">
-      {validDate && source.updatedAt && (
-        <span className="fersk">Oppdatert <time dateTime={dateTime}>{sourceDateFormat.format(validDate)}</time></span>
+      {updated && (
+        <span className="fersk">Oppdatert <time dateTime={source.updatedAt}>{updated}</time></span>
       )}
-      {validDate && !source.updatedAt && (
-        <span>Hentet <time dateTime={dateTime}>{sourceDateFormat.format(validDate)}</time></span>
+      {!updated && fetched && (
+        <span>Hentet <time dateTime={source.fetchedAt}>{fetched}</time></span>
       )}
-      <span className="source-label">Kilde: {source.label}</span>
+      {span && <span>Tall for {span}</span>}
+      <span className="source-label">
+        <span>Kilde: {source.reference
+          ? <ExternalLink href={source.reference.tableUrl}>{source.reference.linkText}</ExternalLink>
+          : source.label}</span>
+      </span>
     </p>
   )
 }
@@ -290,7 +324,7 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
           {latestPeriod && ` Korallprikken markerer siste periode med tall i utvalget, ${latestPeriod}.`}
         </p>
         <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" />
-        <ChartSource source={series.source} />
+        <ChartSource series={series} />
         <DataTable series={visibleSeries} />
       </section>
       {series.indicator === 'cpi_annual_total' ? (
@@ -315,7 +349,7 @@ export default function IndicatorContent({ state, onRetry }: { state: IndicatorC
     return <section id="main-content" className="data-state" aria-live="polite"><p className="eyebrow">DATA</p><h2>Laster grafen</h2><p>Vi henter den tilgjengelige tidsserien.</p></section>
   }
   if (state.status === 'error') {
-    return <section id="main-content" className="data-state data-state--error" role="alert"><p className="eyebrow">DATA</p><h2>Data kunne ikke lastes</h2><p>{state.message}</p><button className="retry-button" onClick={onRetry} type="button">Prøv igjen</button></section>
+    return <section id="main-content" className="data-state data-state--error" role="alert"><p className="eyebrow">DATA</p><h2>Data kunne ikke lastes</h2><p>{state.message}</p>{state.reference && <p>Du kan se tallene direkte hos kilden: <ExternalLink href={state.reference.tableUrl}>{state.reference.linkText}</ExternalLink></p>}<button className="retry-button" onClick={onRetry} type="button">Prøv igjen</button></section>
   }
   return <SuccessContent series={state.series} />
 }
