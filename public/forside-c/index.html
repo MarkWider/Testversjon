@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Norge i tall – forsideutkast</title>
+  <link rel="icon" href="../design/appikon/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#innhold">Hopp til innhold</a>
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Norge i tall – til forsiden">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="../design/logo/logo-mork.svg" />
+          <img src="../design/logo/logo-lys.svg" width="477" height="148" alt="Norge i tall" />
+        </picture>
+      </a>
+      <nav class="navigation" aria-label="Hovedmeny">
+        <details id="mennesker">
+          <summary>Mennesker og hverdag</summary>
+          <div class="submenu"><p>Hvem vi er, og hvordan vi lever</p><ul>
+            <li><span>Befolkning</span><small>Kommer</small></li>
+            <li><span>Arbeid og privatøkonomi</span><small>Kommer</small></li>
+            <li><span>Bolig</span><small>Kommer</small></li>
+            <li><span>Utdanning</span><small>Kommer</small></li>
+            <li><span>Helse og omsorg</span><small>Kommer</small></li>
+            <li><span>Kultur og fritid</span><small>Kommer</small></li>
+          </ul></div>
+        </details>
+        <details id="okonomi">
+          <summary>Økonomi og næringsliv</summary>
+          <div class="submenu"><p>Hvordan Norge skaper verdier</p><ul>
+            <li><a href="../index.html">Norsk økonomi</a><small>BNP og KPI</small></li>
+            <li><span>Bedrifter og næringer</span><small>Kommer</small></li>
+            <li><span>Handel med utlandet</span><small>Kommer</small></li>
+            <li><span>Teknologi og innovasjon</span><small>Kommer</small></li>
+            <li><span>Transport og infrastruktur</span><small>Kommer</small></li>
+          </ul></div>
+        </details>
+        <details id="stat">
+          <summary>Stat og samfunn</summary>
+          <div class="submenu"><p>Hvordan fellesskapet styres og finansieres</p><ul>
+            <li><span>Offentlig økonomi</span><small>Kommer</small></li>
+            <li><span>Skatter og avgifter</span><small>Kommer</small></li>
+            <li><span>Velferdsordninger</span><small>Kommer</small></li>
+            <li><span>Kommuner og offentlige tjenester</span><small>Kommer</small></li>
+            <li><span>Demokrati og deltakelse</span><small>Kommer</small></li>
+            <li><span>Trygghet og beredskap</span><small>Kommer</small></li>
+          </ul></div>
+        </details>
+        <details id="natur">
+          <summary>Natur og energi</summary>
+          <div class="submenu"><p>Naturressursene våre og hvordan vi forvalter dem</p><ul>
+            <li><span>Energi og kraft</span><small>Kommer</small></li>
+            <li><span>Olje og gass</span><small>Kommer</small></li>
+            <li><span>Klima og utslipp</span><small>Kommer</small></li>
+            <li><span>Natur og arealbruk</span><small>Kommer</small></li>
+            <li><span>Ressursbruk og avfall</span><small>Kommer</small></li>
+          </ul></div>
+        </details>
+      </nav>
+      <div class="search-space" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main id="innhold">
+    <section class="hero" aria-labelledby="tittel">
+      <img class="hero-image" src="images/hero.jpg" width="1536" height="1024" alt="" />
+      <div class="hero-wash"></div>
+      <div class="hero-copy wrap">
+        <p class="eyebrow">NORGE I TALL</p>
+        <h1 id="tittel">Tall som<br />forklarer Norge</h1>
+        <div class="line" aria-hidden="true"></div>
+        <p class="lead">Utforsk utviklingen i samfunnet vårt gjennom tall og forklaringer.</p>
+        <a class="primary" href="#temaer">Utforsk temaene <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="image-credit">AI-generert illustrasjonsbilde</p>
+    </section>
+
+    <section class="areas wrap" id="temaer" aria-labelledby="temaoverskrift">
+      <div class="section-heading"><p class="eyebrow">UTFORSK NORGE</p><h2 id="temaoverskrift">Hva vil du forstå?</h2><p>Fire innganger til tallene som forteller om samfunnet vårt.</p></div>
+      <div class="area-grid">
+        <article class="card people"><img src="images/people.jpg" alt="" loading="lazy" /><div class="card-copy"><p class="card-topic">MENNESKER OG HVERDAG</p><h3>Livene vi lever</h3><p>Om menneskene, stedene og hverdagen vår.</p><a href="#mennesker" data-open="mennesker">Se undertemaer</a></div><span class="card-credit">AI-generert illustrasjon</span></article>
+        <article class="card economy"><img src="images/economy.jpg" alt="" loading="lazy" /><div class="card-copy"><p class="card-topic">ØKONOMI OG NÆRINGSLIV</p><h3>Verdiene vi skaper</h3><p>Om norsk økonomi, næringsliv og handel.</p><a href="#okonomi" data-open="okonomi">Se undertemaer</a></div><span class="card-credit">AI-generert illustrasjon</span></article>
+        <article class="card society"><img src="images/homes.jpg" alt="" loading="lazy" /><div class="card-copy"><p class="card-topic">STAT OG SAMFUNN</p><h3>Fellesskapet vårt</h3><p>Om tjenester, ressurser og det som binder oss sammen.</p><a href="#stat" data-open="stat">Se undertemaer</a></div><span class="card-credit">AI-generert illustrasjon</span></article>
+        <article class="card nature"><img src="images/climate.jpg" alt="" loading="lazy" /><div class="card-copy"><p class="card-topic">NATUR OG ENERGI</p><h3>Naturen vi deler</h3><p>Om energi, naturressurser og miljø.</p><a href="#natur" data-open="natur">Se undertemaer</a></div><span class="card-credit">AI-generert illustrasjon</span></article>
+      </div>
+    </section>
+    <section class="available wrap">
+      <div><p class="eyebrow">NORSK ØKONOMI</p><h2>Utforsk tallene</h2><p>Se utviklingen i BNP per innbygger og konsumprisindeksen.</p></div>
+      <a class="secondary" href="../index.html">Åpne BNP og KPI</a>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><p>Norge i tall</p><p>Visuelt utkast for gjennomgang</p></div></footer>
+</body>
+</html>
