@@ -309,3 +309,38 @@ Alternatives:
 Consequences:
 Bare hele landet. Fylker og kommuner krever eget kildevalg. SSB-adapteren er
 generalisert til å velge verdier per tabell; kontrakten er uendret.
+
+## DEC-016
+
+Decision:
+POC-planen i `docs/POC-ROADMAP.md` er vedtatt: forside, fire oversiktssider, 22
+temasider og fem interaktive indikatorer, i rekkefølgen planen beskriver.
+
+Reason:
+Leseren skal se hele bredden av nettstedet, mens den avanserte funksjonaliteten
+samles på fire temasider. Vedtatt av Human Owner.
+
+Alternatives:
+Interaktive grafer på alle temaer fra start; bare ett tema i POC-en.
+
+Consequences:
+Oppgavene A–H opprettes som egne issues når de skal startes. Human Owner
+godkjenner fortsatt det visuelle utkastet i #31 før det bygges.
+
+## DEC-017
+
+Decision:
+Alle tall har en klikkbar lenke til tabellen de kommer fra, etter
+`docs/sources/README.md`. Lenkene lages av samme tabellkode og utvalg som henter
+dataene.
+
+Reason:
+Leseren skal kunne finne igjen tallet. Når lenke og data har samme opphav, kan
+ikke den ene oppdateres uten den andre. Krav fra Human Owner.
+
+Alternatives:
+Kildenavn som tekst (dagens løsning); lenker skrevet for hånd i grensesnittet.
+
+Consequences:
+`SourceMeta` utvides i oppgave H, med forslag og gjennomgang etter DEC-004.
+Nye indikatorer merges ikke uten kildelenke når utvidelsen er på plass.
