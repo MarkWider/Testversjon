@@ -2,9 +2,11 @@
 
 ## Frontend
 
-Vite serverer en React/TypeScript-enkeltside. `src/App.tsx` henter én indikator
-gjennom den offentlige `getIndicatorData()`-tjenesten med `periodMode: 'all'` og
-presenterer loading-, feil- og suksess-tilstander. `src/components/IndicatorContent.tsx`
+Vite serverer en React/TypeScript-enkeltside med hash-adresser (`src/router.ts`).
+Menyer, forside, oversikter og søk leser fra `src/services/navigation.ts`.
+`src/pages/TopicPage.tsx` viser grafene i `src/services/topicCharts.ts` og henter
+hver indikator gjennom `getIndicatorData()` med `periodMode: 'all'`, med loading-,
+feil- og suksess-tilstander. `src/components/IndicatorContent.tsx`
 filtrerer deretter den hentede `IndicatorSeries` klient-side til 10, 25 eller alle
 observerte perioder, og viser/skjuler sammenligningsland uten ny datahenting.
 `src/charts/IndicatorChart.tsx` oversetter long format til en responsiv

@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
 import AreaPage from './pages/AreaPage'
-import EconomyPage from './pages/EconomyPage'
 import FrontPage from './pages/FrontPage'
 import InfoPage from './pages/InfoPage'
+import TopicPage from './pages/TopicPage'
 import { INFO_PAGES, parseRoute, useHash, type Route } from './router'
 
 export function pageTitle(route: Route) {
@@ -19,7 +19,7 @@ function Page({ route }: { route: Route }) {
   if (route.page === 'front') return <FrontPage />
   if (route.page === 'info') return <InfoPage key={route.name} name={route.name} />
   if (route.page === 'area') return <AreaPage key={route.area.slug} area={route.area} />
-  if (route.page === 'topic') return <EconomyPage params={route.params} />
+  if (route.page === 'topic') return <TopicPage key={route.topic.slug} area={route.area} topic={route.topic} params={route.params} />
   return (
     <section className="page-head">
       <h1>Fant ikke siden</h1>

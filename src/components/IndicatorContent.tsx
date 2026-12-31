@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
 import IndicatorChart from '../charts/IndicatorChart'
 import { formatValue } from '../charts/formatValue'
+import { cpiFindings, describeIndicator, latestSummary, type Findings as FindingsText } from './findings'
 
 export type IndicatorContentState =
   | { status: 'loading' }
@@ -186,6 +187,31 @@ function Findings({ series, periodSelection }: { series: IndicatorSeries; period
   )
 }
 
+function Reading({ findings }: { findings: FindingsText }) {
+  return (
+    <section className="reading" aria-labelledby="findings-title">
+      <p className="eyebrow">HVA VISER DETTE?</p>
+      <h2 id="findings-title">{findings.heading}</h2>
+      <p className="reading-lead">{findings.lead}</p>
+      <div className="reading-notes">
+        {findings.notes.map((note) => <p key={note}>{note}</p>)}
+      </div>
+    </section>
+  )
+}
+
+function Latest({ series }: { series: IndicatorSeries }) {
+  const latest = latestSummary(series)
+  if (!latest) return null
+  return (
+    <div className="latest">
+      <p className="latest-label">Siste tall for Norge, {latest.period}</p>
+      <p className="latest-value">{latest.value}</p>
+      {latest.change && <p className="latest-change">{latest.change}</p>}
+    </div>
+  )
+}
+
 function DataTable({ series }: { series: IndicatorSeries }) {
   const periods = selectRecentPeriods(series.points, 'all')
   const pointByKey = new Map(series.points.map((point) => [point.period + ':' + point.region, point.value]))
@@ -220,7 +246,7 @@ function DataTable({ series }: { series: IndicatorSeries }) {
 }
 
 function AboutData({ series }: { series: IndicatorSeries }) {
-  const isCpi = series.indicator === 'cpi_annual_total'
+  const { definition, caveat } = describeIndicator(series)
   const { source } = series
   const { reference } = source
   const updated = formatSourceDate(source.updatedAt)
@@ -229,13 +255,14 @@ function AboutData({ series }: { series: IndicatorSeries }) {
     <details className="about-data">
       <summary>Om tallene</summary>
       <div>
-        <p><strong>Definisjon:</strong> {isCpi ? 'Konsumprisindeksens totalindeks for Norge, som årsgjennomsnitt. Verdiene er indeksnivå, ikke prosentvis prisvekst.' : 'BNP per innbygger i løpende amerikanske dollar.'}</p>
+        <p><strong>Definisjon:</strong> {definition}</p>
+        {series.calculation && <p><strong>Beregnet av oss:</strong> {series.calculation}.</p>}
         <p><strong>Kilde:</strong> {reference ? <ExternalLink href={reference.tableUrl}>{reference.linkText}</ExternalLink> : source.label}{updated && `, sist oppdatert ${updated}`}{fetched && `, hentet ${fetched}`}.</p>
         {source.tableName && <p><strong>Tabell:</strong> {source.tableName}.</p>}
         {source.selection && <p><strong>Utvalg:</strong> {source.selection.map(({ label, value }) => `${label}: ${value}`).join('; ')}.</p>}
         {reference?.dataUrl && <p><strong>Finn igjen tallene:</strong> <ExternalLink href={reference.dataUrl}>Se akkurat tallene vi bruker hos {reference.publisher}</ExternalLink></p>}
         {reference && <p><strong>Lisens:</strong> <ExternalLink href={reference.licenseUrl}>Vilkår for bruk hos {reference.publisher}</ExternalLink></p>}
-        <p><strong>Forbehold:</strong> {isCpi ? 'Indeksen viser et samlet prisnivå. Ulike husholdninger kan oppleve prisendringer forskjellig.' : 'Valutakurser og petroleumsinntekter påvirker sammenligningen. Indikatoren kan ikke alene si noe sikkert om produktivitet eller kjøpekraft.'}</p>
+        <p><strong>Forbehold:</strong> {caveat}</p>
       </div>
     </details>
   )
@@ -301,6 +328,7 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
           </div>
           <p className="unit">{series.unit.code}{series.subtitle ? ' / ' + series.subtitle : ''}</p>
         </div>
+        <Latest series={series} />
         <div className="chart-controls" aria-label="Grafvalg">
           <fieldset>
             <legend>Periode</legend>
@@ -327,18 +355,9 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
         <ChartSource series={series} />
         <DataTable series={visibleSeries} />
       </section>
-      {series.indicator === 'cpi_annual_total' ? (
-        <section className="reading" aria-labelledby="findings-title">
-          <p className="eyebrow">HVA VISER DETTE?</p>
-          <h2 id="findings-title">Prisnivået over tid</h2>
-          <p className="reading-lead">Grafen viser SSBs årsgjennomsnitt for konsumprisindeksens totalindeks i Norge. {series.unit.code}.</p>
-          <div className="reading-notes">
-            <p>Verdiene er indeksnivåer for de valgte årene, ikke prosentvis prisvekst.</p>
-            <p>Indeksen sammenligner prisnivået med basisåret som vises i enheten.</p>
-            <p>Kilde: {series.source.label}.</p>
-          </div>
-        </section>
-      ) : <Findings series={visibleSeries} periodSelection={periodSelection} />}
+      {series.indicator === 'gdp_per_capita'
+        ? <Findings series={visibleSeries} periodSelection={periodSelection} />
+        : <Reading findings={cpiFindings(visibleSeries)} />}
       <AboutData series={series} />
     </>
   )

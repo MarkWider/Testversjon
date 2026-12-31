@@ -106,5 +106,5 @@ Siste fullførte år er **2025**. Årsverdien for 2026 finnes ikke før året er
   adapteren med `invalid` i stedet for å vise feil enhet.
 - Serien har ingen manglende verdier i dag. `null` håndteres som hull, aldri som 0.
 - Ingen caching og ingen backend: ett kall per `getIndicatorData`.
-- CORS er verifisert via svarhodet (`access-control-allow-origin: *`), ikke i en
-  nettleser. Ingen frontend-bruk er koblet inn.
+- CORS er verifisert i nettleser. Appen viser serien på «Norsk økonomi» og bruker
+  den til prisveksten på forsiden.
