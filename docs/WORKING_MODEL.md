@@ -138,6 +138,22 @@ kontrollert commit-SHA; en eventuell tilhørende issue får en lenke til reviewe
 Review uten filendringer trenger ingen egen branch eller PR. En kommentar
 erstatter ikke en formell godkjenning dersom branch-reglene krever det.
 
+Når Human Owner skal starte review hos den andre agenten, skal agenten som
+ber om review alltid gi en ferdig oppstartsbeskjed i chatten som kan kopieres
+direkte. Beskjeden skal angi mottaker, repository, PR-nummer og aktuell
+commit-SHA, be om gjennomgang av PR og relevante kommentarer, og be om at
+resultatet publiseres i PR-en. Ta med konkrete avhengigheter eller spørsmål
+som revieweren trenger. Bekreft SHA mot GitHub før beskjeden gis; hvis SHA
+endres, må revieweren kontrollere den nye versjonen.
+
+Eksempel til Claude Code (bytt ut plassholderne):
+
+> Les AGENTS.md og styringsfilene den viser til i MarkWider/Testversjon.
+> Gjennomgå PR #<nummer> på commit <SHA>, inkludert relevante kommentarer og
+> avhengigheter. Rapporter funn, kontroller og kontrollert commit-SHA i PR-en.
+
+Bruk tilsvarende beskjed til Codex når Codex skal gjennomgå Claude Codes arbeid.
+
 Ved manglende skrivetilgang rapporterer agenten feilen og reviewet i sin chat,
 slik at Human Owner kan videreformidle det. Dette er en midlertidig reserveflyt,
 og er ikke bevis på at GitHub-overleveringen fungerer. Rettigheter må undersøkes
