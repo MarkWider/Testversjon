@@ -31,6 +31,9 @@ export function validateIndicatorSeries(value: unknown): string[] {
   if (s.subtitle !== undefined && typeof s.subtitle !== 'string') {
     problems.push('subtitle må være en streng når den er satt')
   }
+  if (s.calculation !== undefined && (typeof s.calculation !== 'string' || s.calculation.length === 0)) {
+    problems.push('calculation må være en ikke-tom streng når den er satt')
+  }
 
   const unit = s.unit as Record<string, unknown> | undefined
   if (!unit || typeof unit !== 'object') {

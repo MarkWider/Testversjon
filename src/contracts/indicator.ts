@@ -115,6 +115,11 @@ export interface IndicatorSeries {
   title: string
   /** Optional secondary label, e.g. "Løpende priser". */
   subtitle?: string
+  /**
+   * Set when WE computed the values from the source's published numbers: the
+   * formula, ready to show. Omitted when the values are the source's own.
+   */
+  calculation?: string
   unit: IndicatorUnit
   source: SourceMeta
   /** Regions present in the series, in intended display order. */

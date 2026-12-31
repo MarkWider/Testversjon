@@ -69,7 +69,11 @@ får ingen standard periodevindu, mens World Bank beholder pilotvinduet.
 Kilde- og metodenotat: `docs/sources/ssb-cpi-annual.md`. Samme adapter leverer `population_total` (tabell 05803, fra 1816, DEC-015): `docs/sources/ssb-population-annual.md`. Nettverkstest:
 `pnpm test:live` (ikke del av `pnpm test`).
 
-Senere kilder (Eurostat, OECD) legges til på samme måte, med en resolver som
+`src/adapters/eurostat.ts` leverer `population_comparison` og den beregnede
+`population_growth` for NO/SE/DK (`demo_gind`, DEC-019):
+`docs/sources/eurostat-population.md`.
+
+Senere kilder (OECD) legges til på samme måte, med en resolver som
 velger kilde per region. Piloten bygger ikke ETL, database, caching eller backend.
 `NY.GDP.PCAP.CD` er en pilot-indikator, ikke et endelig metodisk produktvalg.
 
