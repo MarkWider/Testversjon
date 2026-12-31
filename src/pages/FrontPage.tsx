@@ -15,7 +15,7 @@ export default function FrontPage() {
           <h1 id="page-title">Tall som forklarer Norge</h1>
           <div className="linje front-line" aria-hidden="true" />
           <p className="intro">Utforsk utviklingen i samfunnet vårt gjennom tall, forklaringer og kilder du kan sjekke selv.</p>
-          <button type="button" className="coral-button" onClick={() => document.getElementById('temaer')?.scrollIntoView()}>Utforsk temaene <span aria-hidden="true">→</span></button>
+          <button type="button" className="front-button" onClick={() => document.getElementById('temaer')?.scrollIntoView()}>Utforsk temaene <span aria-hidden="true">→</span></button>
         </div>
         <p className="image-credit">AI-generert illustrasjon</p>
       </section>
