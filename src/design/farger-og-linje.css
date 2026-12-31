@@ -1,0 +1,33 @@
+:root {
+  --bakgrunn: #FDFBF7;
+  --kort: #FFFDFA;
+  --flate-beige: #F1EBE2;
+  --tekst: #112946;          /* også linje og ikonstrek */
+  --tekst-dempet: #40566C;
+  --kant: #E5E0D8;
+  --prikk: #E97057;
+  --lenke: #A94430;
+  --tema-folk: #7D4E78;
+  --tema-bolig: #507D58;
+  --tema-okonomi: #B87920;
+  --tema-natur: #277F8D;
+  --skrift-tittel: 'Newsreader', Georgia, serif;
+  --skrift-tekst: 'Inter', system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bakgrunn: #112946;
+  --kort: #1A3557;
+  --flate-beige: #1A3557;
+  --tekst: #FDFBF7;
+  --tekst-dempet: #C9D3DE;
+  --kant: #33496A;
+  --lenke: #FDFBF7;          /* understreket */
+}
+
+/* Linja og prikken under en tittel: <div class="linje" aria-hidden="true"></div> */
+.linje { display: flex; align-items: center; gap: 6px; }
+.linje::before { content: ""; flex: 1; height: 3px; border-radius: 3px; background: var(--tekst); }
+.linje::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--prikk); }
+
+/* «Oppdatert [dato]» og «Nye tall» */
+.fersk::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--prikk); }

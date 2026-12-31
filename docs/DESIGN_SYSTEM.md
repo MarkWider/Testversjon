@@ -1,8 +1,18 @@
 # Design foundation
 
-Dette er det levende designgrunnlaget for Norge i tall. Dokumentet beskriver
-visuell retning, fargebruk, typografi og redaksjonell stemme. Det skal senere
-utvides med komponentregler og sidestruktur før frontend implementeres.
+Dette er det levende designgrunnlaget for Norge i tall. Det beskriver visuell
+retning, redaksjonell stemme, komponenter og sidestruktur.
+
+## Gjeldende visuell profil
+
+[Designpakken](design/DESIGN.md) er fasit for logo, ikoner, typografi,
+merkevarefarger, grafer og tidslinjer (DEC-011). Bruk den som referanse i
+designoppgaver og kodearbeid, også når oppgaven startes i ChatGPT.
+
+- Se [visuelle referanser](design/kart), inkludert [profilen i bruk på lys og mørk bakgrunn](design/kart/6-i-bruk.png).
+- Bruk [logoene, temaikonene, verktøyikonene og appikonene](../public/design) direkte fra repoet.
+- Bruk [fargevariablene og linjestilene i CSS](../src/design/farger-og-linje.css). Appen følger enhetens fargemodus.
+- Tidslinjer og linjegrafer bruker marineblå strek på lys bunn og varmhvit strek på mørk bunn. Linjestiler og etiketter skiller sammenligningsseriene. Korallprikken markerer siste observerte periode. Bruk «Oppdatert» for kildens oppdateringsdato og «Hentet» for tidspunktet appen hentet dataene.
 
 ## Hovedretning
 
@@ -37,7 +47,12 @@ visualisering.
 
 ### Merkevare og grensesnitt
 
-| Rolle | Navn | Kode | Primær bruk |
+Bruk [designpakkens palett for lys og mørk bakgrunn](design/DESIGN.md#farger).
+Temafargene brukes på ikoner og flater, med varmhvite ikoner på mørk bakgrunn.
+
+### Palett for kategorier
+
+| Navn | Kode | Primær bruk |
 |---|---|---:|---|
 | Primær mørk | Midnattsblå | `#102A43` | Logo, hovedoverskrifter og viktige datalinjer |
 | Sekundær mørk | Dyp marineblå | `#103B5C` | Navigasjon, grafserier og interaktive elementer |
@@ -60,7 +75,6 @@ redaksjonelt og mindre sterilt enn ren hvit.
 | Fjordturkis | `#2A9D8F` |
 | Mosegrønn | `#668C5A` |
 | Oker | `#D4A72C` |
-| Varm korall | `#E76F51` |
 | Dempet rød-lilla | `#B55372` |
 | Fjellfiolett | `#7566A8` |
 | Skiferblå | `#607D8B` |
@@ -87,8 +101,8 @@ Divergerende skala, negativ via nøytral til positiv:
 
 ### Regler for fargebruk
 
-- Midnattsblå eller marineblå brukes normalt for Norge eller hovedserien.
-- Sammenligningsland og kategorier bruker datapaletten.
+- Sammenligningsland i tidsserier skilles med linjemønster og navn.
+- I figurer med kategorier kan paletten for kategorier brukes sammen med etiketter.
 - Rødt brukes sparsomt som aksent og betyr ikke automatisk «negativt».
 - Rødt og blått brukes ikke som generell politisk partikoding.
 - Politiske visninger må ha eksplisitt, konsekvent og dokumentert fargelogikk.
@@ -105,8 +119,8 @@ Divergerende skala, negativ via nøytral til positiv:
 
 Bruk en kombinasjon av redaksjonell serif og moderne sans-serif:
 
-- **Newsreader** for store overskrifter og redaksjonelle statements.
-- **Inter** for brødtekst, navigasjon, grafer, tall og øvrig UI.
+- **Newsreader** i vekt 500 for store overskrifter, redaksjonelle utsagn og store nøkkeltall.
+- **Inter** for brødtekst, navigasjon, grafetiketter og øvrig UI.
 
 Newsreader gir sentrale budskap redaksjonell tyngde og personlighet. Inter holder
 grensesnittet rent, nordisk og svært lesbart. Sammen skal de gjøre produktet mer
@@ -120,11 +134,11 @@ hovedpersonen; typografien gir struktur og karakter uten å dominere.
 
 | Element | Skrift | Vekt | Retning |
 |---|---|---|---|
-| Store side- og historieoverskrifter | Newsreader | Medium eller semibold | Tydelig redaksjonell inngang med god luft |
-| Redaksjonelle statements | Newsreader | Medium eller semibold | Korte, meningsbærende formuleringer |
-| Seksjonsoverskrifter | Inter som standard; Newsreader når overskriften er redaksjonell | Semibold | Funksjonell eller redaksjonell etter innhold |
-| Brødtekst | Inter | Regular | Rolig, lesbar og relativt korte linjer |
-| Nøkkeltall | Inter | Medium eller semibold | Store, rene tall uten unødvendig dekorasjon |
+| Store side- og historieoverskrifter | Newsreader | Medium | Tydelig redaksjonell inngang med god luft |
+| Redaksjonelle statements | Newsreader | Medium | Korte, meningsbærende formuleringer |
+| Seksjonsoverskrifter | Inter for funksjonelle etiketter, Newsreader for redaksjonelle titler | Medium | Tilpasset innholdet |
+| Brødtekst | Inter | Regular | Minst 18 px og 1,5 i linjehøyde |
+| Store nøkkeltall | Newsreader | Medium | Store, rene tall med tilhørende enhet |
 | Grafetiketter og akser | Inter | Regular eller medium | Kompakt og tydelig |
 | Navigasjon, knapper og filtre | Inter | Medium | Funksjonell og konsistent |
 | Kilder og metadata | Inter | Regular | Sekundær, men fortsatt lett å lese |
@@ -135,7 +149,7 @@ hovedpersonen; typografien gir struktur og karakter uten å dominere.
 - Bruk få fontvekter og et begrenset antall størrelser.
 - Newsreader brukes selektivt; den skal signalisere redaksjonell betydning, ikke
   dekorere alle overskrifter.
-- Inter er standardskriften for all funksjonell informasjon og alle tall.
+- Inter er standardskriften for funksjonell informasjon, tabeller og akseverdier.
 - Unngå svært tynn tekst, særlig på mobil og i grafer.
 - Bruk luft, linjehøyde og plassering til å skape hierarki før flere størrelser
   eller vekter introduseres.
