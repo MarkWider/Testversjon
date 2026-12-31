@@ -274,3 +274,21 @@ C bygges i den ordentlige appen, ikke ved å merge utkastet i PR #21. Designpakk
 (DEC-011) går foran der utkastet avviker. Ingen oppdiktede tall publiseres; tema
 uten data merkes «Kommer». A, B og C kan hentes fram fra branchen
 `codex/ux-exploration` så lenge den beholdes.
+
+## DEC-014
+
+Decision:
+Navigasjonen har fire faste hovedmenyer: Mennesker og hverdag, Økonomi og
+næringsliv, Stat og samfunn, Natur og energi. Undertemaer og oppførsel står i
+`docs/NAVIGATION.md`.
+
+Reason:
+Få valg på øverste nivå, med en fast plass for hvert nytt datasett. Utarbeidet
+av Human Owner sammen med ChatGPT.
+
+Alternatives:
+De fem temaene i forslag C; temalisten i tidligere designgrunnlag.
+
+Consequences:
+Forslag C (DEC-013) gir visuell stil; navigasjonen følger denne beslutningen.
+Menyen «Økonomi» (issue #23) erstattes når den nye navigasjonen bygges.
