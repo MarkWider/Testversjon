@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest'
 import { getIndicatorData, listIndicatorSources } from './indicators'
 
-const ssb = listIndicatorSources().filter((s) => s.reference.dataUrl)
+// A computed share links to the two amounts instead, and has its own test below.
+const ssb = listIndicatorSources().filter((s) => s.reference.dataUrl && s.indicator !== 'health_expenditure_share')
 
 describe('source links live', () => {
   it.each(ssb)('$indicator: links open and show the same numbers', async ({ indicator, reference }) => {
@@ -21,6 +22,21 @@ describe('source links live', () => {
     const rows = [...html.matchAll(/<th scope="row">(\d{4})<\/th>\s*(?:<\/tr>\s*<tr>\s*)?<td>([^<]*)<\/td>/g)]
     const shown = rows.map(([, year, value]) => [year, Number(value.replace(/\s/g, '').replace(',', '.'))])
     expect(shown).toEqual(series.points.map((p) => [p.period, p.value]))
+  })
+
+  it('health_expenditure_share: the linked amounts give the share we show', async () => {
+    const { reference } = listIndicatorSources().find((s) => s.indicator === 'health_expenditure_share')!
+    const [data, series] = await Promise.all([
+      fetch(reference.dataUrl!),
+      getIndicatorData('health_expenditure_share', { periodMode: 'all' }),
+    ])
+    expect(data.status).toBe(200)
+    const html = new TextDecoder('iso-8859-1').decode(await data.arrayBuffer())
+    const rows = [...html.matchAll(/<th scope="row">(\d{4})<\/th>\s*(?:<\/tr>\s*<tr>\s*)?<td>([^<]*)<\/td>\s*<td>([^<]*)<\/td>/g)]
+    const number = (text: string) => Number(text.replace(/\s|&nbsp;/g, '').replace(',', '.'))
+    // Columns follow the request: health (07) first, then all purposes (0).
+    const shown = rows.map(([, year, health, total]) => [year, ((100 * number(health)) / number(total)).toFixed(6)])
+    expect(shown).toEqual(series.points.map((p) => [p.period, p.value!.toFixed(6)]))
   })
 
   it('Eurostat: table and terms open', async () => {

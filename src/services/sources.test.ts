@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { validateIndicatorSeries } from '../contracts/validate'
 import { getIndicatorData, getSourceReference, listIndicatorSources } from './indicators'
 import cpi from '../adapters/__fixtures__/ssb.cpiAnnualTotal.json'
+import health from '../adapters/__fixtures__/ssb.healthShare.json'
+import emissions from '../adapters/__fixtures__/ssb.emissions.json'
 import population from '../adapters/__fixtures__/ssb.populationTotal.json'
 import eurostat from '../adapters/__fixtures__/eurostat.population.json'
 import gdp from '../adapters/__fixtures__/worldBank.gdpPerCapita.json'
@@ -14,6 +16,10 @@ const RESPONSES: Record<string, { body: unknown; tableId: string }> = {
   population_total: { body: population, tableId: population.extension.px.tableid },
   population_comparison: { body: eurostat, tableId: eurostat.extension.id.toLowerCase() },
   population_growth: { body: eurostat, tableId: eurostat.extension.id.toLowerCase() },
+  health_expenditure: { body: health, tableId: health.extension.px.tableid },
+  public_expenditure_total: { body: health, tableId: health.extension.px.tableid },
+  health_expenditure_share: { body: health, tableId: health.extension.px.tableid },
+  greenhouse_gas_emissions: { body: emissions, tableId: emissions.extension.px.tableid },
   gdp_per_capita: {
     body: gdp,
     tableId: (gdp[1] as Array<{ indicator: { id: string } }>)[0].indicator.id,
@@ -54,7 +60,7 @@ describe('source references', () => {
     expect(validateIndicatorSeries(series)).toEqual([])
   })
 
-  it.each(['cpi_annual_total', 'population_total'])('%s: the exact-numbers link has the same selection as the request', async (id) => {
+  it.each(['cpi_annual_total', 'population_total', 'health_expenditure_share', 'greenhouse_gas_emissions'])('%s: the exact-numbers link has the same selection as the request', async (id) => {
     const { series, requestUrl } = await load(id)
     const dataUrl = new URL(series.source.reference!.dataUrl!)
     expect(dataUrl.origin + dataUrl.pathname).toBe(requestUrl.origin + requestUrl.pathname)
