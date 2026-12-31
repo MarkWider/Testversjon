@@ -29,6 +29,10 @@ describe('routes', () => {
     expect(route.page === 'topic' && route.params.get('graf')).toBe('kpi')
   })
 
+  it('opens the pages linked from the footer', () => {
+    for (const name of ['om', 'metode', 'kilder']) expect(parseRoute(`#/${name}`)).toEqual({ page: 'info', name })
+  })
+
   it('reports unknown paths', () => {
     for (const hash of ['#/finnes-ikke', '#/natur-og-energi/bolig', '#/stat-og-samfunn/a/b']) {
       expect(parseRoute(hash).page).toBe('notfound')

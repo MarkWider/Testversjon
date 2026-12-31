@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AREAS, areaPath, topicPath, type Area } from '../services/navigation'
 import { Logo } from './Brand'
+import SiteSearch from './SiteSearch'
 
 export function TopicLinks({ area }: { area: Area }) {
   return (
@@ -20,13 +21,14 @@ export function TopicLinks({ area }: { area: Area }) {
 export default function SiteHeader({ path }: { path: string }) {
   const [openArea, setOpenArea] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
 
-  const close = () => { setOpenArea(null); setMobileOpen(false) }
+  const close = () => { setOpenArea(null); setMobileOpen(false); setSearchOpen(false) }
   useEffect(close, [path])
 
   useEffect(() => {
-    if (!openArea && !mobileOpen) return
+    if (!openArea && !mobileOpen && !searchOpen) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       const toggle = headerRef.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')
@@ -42,16 +44,19 @@ export default function SiteHeader({ path }: { path: string }) {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onPointer)
     }
-  }, [openArea, mobileOpen])
+  }, [openArea, mobileOpen, searchOpen])
 
-  const toggle = (slug: string) => setOpenArea((current) => (current === slug ? null : slug))
+  const toggle = (slug: string) => {
+    setSearchOpen(false)
+    setOpenArea((current) => (current === slug ? null : slug))
+  }
 
   return (
     <header className="site-header" ref={headerRef}>
       <a className="wordmark" href="#/" aria-label="Norge i tall, til forsiden" onClick={close}><Logo /></a>
 
       <button type="button" className="menu-button" aria-expanded={mobileOpen} aria-controls="hovedmeny"
-        onClick={() => { setMobileOpen((open) => !open); setOpenArea(null) }}>
+        onClick={() => { setMobileOpen((open) => !open); setOpenArea(null); setSearchOpen(false) }}>
         {mobileOpen ? 'Lukk' : 'Meny'}
       </button>
 
@@ -76,6 +81,9 @@ export default function SiteHeader({ path }: { path: string }) {
           })}
         </ul>
       </nav>
+
+      <SiteSearch open={searchOpen} onClose={close}
+        onToggle={() => { setSearchOpen((open) => !open); setOpenArea(null); setMobileOpen(false) }} />
     </header>
   )
 }
