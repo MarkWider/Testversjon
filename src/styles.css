@@ -63,9 +63,13 @@ legend { margin-bottom: 10px; color: var(--ink-soft); font-size: 0.84rem; font-w
 .control-group button:hover, .control-group button.is-active, .retry-button { border-color: var(--ink); color: var(--paper); background: var(--ink); }
 .control-group button[aria-pressed='true']::before { content: '✓ '; }
 .chart { height: 500px; width: 100%; margin-top: 20px; }
-.data-notice { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 16px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+.data-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 4px 0 16px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
 .source-label { display: inline-flex; align-items: center; gap: 4px; }
 .source-label::before { content: ""; flex: 0 0 20px; height: 20px; background: currentColor; mask: url('/design/verktoyikoner/kilde.svg') center / contain no-repeat; }
+
+.source-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.source-link:hover { text-decoration-thickness: 2px; }
+.data-notice .source-link { display: inline-block; padding: 4px 0; }
 
 .data-details, .about-data { border-top: 1px solid var(--line); }
 .data-details { margin-top: 18px; padding-top: 16px; }
@@ -84,7 +88,7 @@ th:first-child { text-align: left; }
 .about-data { max-width: 900px; padding: 24px 0; }
 .data-state { min-height: 610px; display: grid; align-content: center; gap: 12px; padding: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--kort); }
 .data-state h2 { margin-bottom: 0; }
-.data-state > p:last-of-type { max-width: 520px; margin-bottom: 10px; color: var(--ink-soft); font-size: 1.125rem; line-height: 1.65; }
+.data-state > p:not(.eyebrow) { max-width: 520px; margin-bottom: 10px; color: var(--ink-soft); font-size: 1.125rem; line-height: 1.65; }
 .data-state--error { border-color: var(--error-border); }
 
 @media (max-width: 760px) {

@@ -9,11 +9,12 @@ Gjelder alle tall i Norge i tall: grafer, nøkkeltall og korte faktasider
 |---|---|---|
 | Utgiver og tabell, som klikkbar lenke | Ved tallet eller grafen | [SSB, tabell 14669](https://www.ssb.no/statbank/table/14669/) |
 | Periode | Ved tallet eller grafen | 1995–2025 |
-| «Oppdatert» (utgiverens dato) og «Hentet» (vår dato) | Ved tallet eller grafen | Oppdatert 8. desember 2026 |
+| «Oppdatert» (utgiverens dato) | Ved tallet eller grafen | Oppdatert 8. desember 2026 |
+| «Hentet» (vår dato) | «Om tallene» | hentet 31. desember 2026 |
 | Lenke til akkurat tallene vi bruker | «Om tallene» | [Helse og alle formål, 2024–2025](https://data.ssb.no/api/pxwebapi/v2/tables/14669/data?lang=no&outputFormat=html&valuecodes%5BSektor%5D=C_OFF&valuecodes%5BArt%5D=E&valuecodes%5BFormaal%5D=0,07&valuecodes%5BContentsCode%5D=Belop&valuecodes%5BTid%5D=2024,2025) |
 | Tabellens fulle navn, utvalg og enhet | «Om tallene» | Offentlig forvaltning, totale utgifter, mill. kr |
 | Egen beregning, hvis tallet er beregnet | «Om tallene» | 100 × helse / alle formål |
-| Lisens | Siden «Kilder» | Vilkårene hos utgiveren |
+| Lisens | «Om tallene» og siden «Kilder» | Vilkårene hos utgiveren |
 
 - Lenketeksten sier hvor lenken går. Skriv «SSB, tabell 14669», ikke «kilde» eller «her».
 - Lenken til de eksakte tallene brukes der utgiveren tilbyr en lesbar visning.
@@ -41,8 +42,9 @@ Gjelder alle tall i Norge i tall: grafer, nøkkeltall og korte faktasider
 
 ## Status
 
-Datalaget leverer lenkene (DEC-018). Appen viser fortsatt kildenavnet som tekst;
-visningen bygges i oppgave B i [POC-ROADMAP.md](../POC-ROADMAP.md).
+BNP og KPI viser klikkbare lenker ved grafen, under «Om tallene» og i
+feilmeldingen når kilden ikke svarer. Siden «Kilder» gjenstår (oppgave A og G i
+[POC-ROADMAP.md](../POC-ROADMAP.md)).
 
 | Trenger | Bruk |
 |---|---|

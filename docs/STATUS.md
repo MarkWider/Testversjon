@@ -7,8 +7,8 @@ Human Owner har bekreftet at grafene virker på mobil. Neste produktsteg er
 forsiden i forslag C (DEC-013).
 
 Planen for POC-en er vedtatt (DEC-016) og ligger i
-[POC-ROADMAP.md](POC-ROADMAP.md). Neste oppgaver er menyutkastet (#31) og
-visning av kildelenkene (oppgave B).
+[POC-ROADMAP.md](POC-ROADMAP.md). BNP og KPI har klikkbare
+kildelenker (DEC-017). Neste oppgave er menyutkastet (#31).
 
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
 ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import IndicatorContent, { type IndicatorContentState } from './components/IndicatorContent'
 import { ECONOMY_MENU, type EconomyIndicatorId } from './services/economyMenu'
-import { IndicatorError, getIndicatorData } from './services/indicators'
+import { IndicatorError, getIndicatorData, getSourceReference } from './services/indicators'
 
 export function startIndicatorRequest(
   indicator: EconomyIndicatorId,
@@ -28,7 +28,7 @@ function IndicatorPanel({ indicator }: { indicator: EconomyIndicatorId }) {
         const message = error instanceof IndicatorError
           ? error.message
           : 'Vi fikk ikke hentet tallene akkurat nå. Prøv igjen om litt.'
-        setState({ status: 'error', message })
+        setState({ status: 'error', message, reference: getSourceReference(indicator) })
       },
     )
   }, [indicator, request])
