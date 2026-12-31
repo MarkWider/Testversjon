@@ -2,6 +2,9 @@
 
 ## Current state
 
+Publisering til GitHub Pages (DEC-012) kjører ved merge til `main`. Første
+publisering er ikke bekreftet før adressen er kontrollert.
+
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
 ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som
 referanse for videre utvikling.

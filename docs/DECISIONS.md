@@ -238,3 +238,21 @@ Pilotens tidsserier bruker heltrukken linje for Norge, stiplet for Sverige og
 prikket for Danmark. Korallpunktet markerer siste periode med tilgjengelige
 data i visningen. Kildens oppdateringsdato vises der den finnes. For SSB
 vises hentedatoen som hentedato, slik at den ikke antyder ny publisering.
+
+## DEC-012
+
+Decision:
+Publiser piloten på GitHub Pages, bygget og lagt ut av GitHub Actions etter
+hver merge til `main`.
+
+Reason:
+Human Owner vil se appen på mobilen. Repoet er allerede offentlig, og løsningen
+krever ingen ny leverandør, server eller hemmelighet.
+
+Alternatives:
+Netlify, Vercel eller Cloudflare Pages; manuell publisering.
+
+Consequences:
+Siden er åpent tilgjengelig. Den er fortsatt en teknisk pilot. Basisstien settes
+ved bygging, så lokal utvikling er uendret. Data hentes direkte fra kildene i
+nettleseren.
