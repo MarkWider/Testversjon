@@ -19,6 +19,12 @@ Appen har også:
 
 Tallene hentes direkte fra kilden når siden åpnes. Det finnes ingen backend, database eller mellomlagring, så appen trenger nettilgang. Dette er en teknisk pilot, ikke en offentlig lansering.
 
+## Publisert versjon
+
+<https://markwider.github.io/Testversjon/>
+
+Adressen er åpen for alle. Siden bygges og publiseres automatisk etter hver merge til `main` (`.github/workflows/pages.yml`).
+
 ## Slik henger det sammen
 
 ```text
@@ -58,7 +64,7 @@ src/
   adapters/    Henter og normaliserer data fra eksterne kilder
   contracts/   Det felles dataformatet
   services/    getIndicatorData() og menydata - inngangen til datalaget for frontend
-  data/        Delte datahjelpere og eldre eksempeldata (ikke i bruk i appen)
+  data/        Delte datahjelpere, og eldre eksempeldata som appen ikke bruker
   charts/      ECharts-graf og tallformatering
   components/  Innhold, kontroller og tabell
   design/      Fargevariabler og linjestiler
