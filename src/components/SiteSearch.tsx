@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { search } from '../services/search'
 import { asset } from './Brand'
+import { focusContent } from './focusContent'
 
 export default function SiteSearch({ open, onToggle, onClose }: { open: boolean; onToggle: () => void; onClose: () => void }) {
   const [query, setQuery] = useState('')
@@ -17,6 +18,7 @@ export default function SiteSearch({ open, onToggle, onClose }: { open: boolean;
     const first = hits[0]
     if (!first) return
     onClose()
+    focusContent()
     window.location.hash = first.href
   }
 
@@ -39,7 +41,7 @@ export default function SiteSearch({ open, onToggle, onClose }: { open: boolean;
           <ul>
             {hits.map((hit) => (
               <li key={`${hit.context}/${hit.label}`}>
-                <a href={hit.href} onClick={onClose}>{hit.label}</a>
+                <a href={hit.href} onClick={() => { onClose(); focusContent() }}>{hit.label}</a>
                 <span className="search-context">{hit.context}</span>
               </li>
             ))}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AREAS, areaPath, topicPath, type Area } from '../services/navigation'
 import { Logo } from './Brand'
 import SiteSearch from './SiteSearch'
+import { focusContent } from './focusContent'
 
 export function TopicLinks({ area }: { area: Area }) {
   return (
@@ -70,7 +71,7 @@ export default function SiteHeader({ path }: { path: string }) {
                   {area.name}
                 </button>
                 <div id={`meny-${area.slug}`} className="menu-panel" hidden={!open}
-                  onClick={(event) => { if ((event.target as HTMLElement).closest('a')) close() }}>
+                  onClick={(event) => { if ((event.target as HTMLElement).closest('a')) { close(); focusContent() } }}>
                   <p className="menu-tagline">{area.tagline}</p>
                   <TopicLinks area={area} />
                 </div>
