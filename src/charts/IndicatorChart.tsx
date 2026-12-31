@@ -59,6 +59,8 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
       },
     },
     legend: {
+      // A key only. Countries are chosen with the buttons, which also control the table.
+      selectedMode: false,
       top: 2,
       right: 0,
       itemWidth: 38,

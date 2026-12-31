@@ -10,7 +10,10 @@ Klima og utslipp har grafer; de 18 andre viser én kontrollert opplysning (DEC-0
 Oppgave A–H i POC-planen (DEC-016) er levert. Etter planen er disse lagt til:
 [lesertest](LESERTEST.md), ukentlig ferskhetskontroll av de korte utdragene,
 test og bygg på alle PR-er, grafbiblioteket lastes ved behov, og
-[tilgjengelighetskontroll](TILGJENGELIGHET.md) (DEC-023). **Neste er milepæl 5: lesertesten**
+[tilgjengelighetskontroll](TILGJENGELIGHET.md) (DEC-023). Codex har gjennomgått `main` på `e0af642` (issue #54, fem funn). Alle fem er
+rettet av Claude Code og venter på Codex sin kontroll.
+
+**Neste er milepæl 5: lesertesten**
 med tre personer.
 
 A, B, D, E, F og G er merget av Claude Code på fullmakt fra Human Owner uten
