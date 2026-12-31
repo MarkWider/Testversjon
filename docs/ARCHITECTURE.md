@@ -75,4 +75,4 @@ velger kilde per region. Piloten bygger ikke ETL, database, caching eller backen
 
 ## Visualisering
 
-Apache ECharts rendrer en responsiv linjegraf med legend, akser og tooltip. `ResizeObserver` holder grafen korrekt ved endret vindusstørrelse.
+Apache ECharts rendrer en responsiv linjegraf med tegnforklaring, akser og verktøytips. `ResizeObserver` tilpasser grafen ved endret vindusstørrelse. Grafen leser fargene fra designpakkens CSS-variabler, skiller sammenligningsserier med linjestil og markerer siste observerte periode med korallpunkt (DEC-011). Appen følger enhetens lyse eller mørke fargemodus.

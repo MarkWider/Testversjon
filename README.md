@@ -1,8 +1,6 @@
 # Norge i tall - Agent Pilot
 
-En liten React-applikasjon og samarbeids-pilot for AI-basert produktutvikling. Den visualiserer BNP per innbygger for Norge, Sverige og Danmark med lokalt eksempeldata.
-
-> Tallene i appen er eksempeldata og er ikke offisiell statistikk.
+En liten React-applikasjon og samarbeidspilot for AI-basert produktutvikling. Den visualiserer BNP per innbygger for Norge, Sverige og Danmark fra Verdensbanken og årlig konsumprisindeks for Norge fra SSB.
 
 ## Kom i gang
 
@@ -39,3 +37,7 @@ AGENTS.md          Agentkontrakt og Git-regler
 ## Samarbeid
 
 `main` er siste godkjente versjon. Codex implementerer på `codex/<task>`, Claude Code på `claude/<task>`, og ChatGPT Work på `work/<task>`. Rene reviews uten filendringer rapporteres i PR-en og trenger ingen egen branch. Se [AGENTS.md](AGENTS.md) og [arbeidsmodellen](docs/WORKING_MODEL.md) for oppgaver og overlevering.
+
+## Design
+
+Logo, ikoner, typografi og figurer følger [designpakken for Norge i tall](docs/design/DESIGN.md). [Designgrunnlaget](docs/DESIGN_SYSTEM.md) forklarer hvordan pakken brukes og lenker til visuelle eksempler, SVG-filer og fargevariabler. Disse filene er prosjektets felles referanse for mennesker og AI-agenter.

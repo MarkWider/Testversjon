@@ -16,6 +16,10 @@ const periodLabels: Array<{ value: PeriodSelection; label: string }> = [
   { value: 'all', label: 'Hele perioden' },
 ]
 
+const sourceDateFormat = new Intl.DateTimeFormat('nb-NO', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+})
+
 export function selectRecentPeriods(points: IndicatorSeries['points'], selection: PeriodSelection) {
   const periods = [...new Set(points.filter((point) => point.value !== null).map((point) => point.period))].sort()
   return selection === 'all' ? periods : periods.slice(-selection)
@@ -209,6 +213,22 @@ function AboutData({ series }: { series: IndicatorSeries }) {
   )
 }
 
+function ChartSource({ source }: { source: IndicatorSeries['source'] }) {
+  const sourceDate = source.fetchedAt ? new Date(source.fetchedAt) : undefined
+  const validDate = sourceDate && !Number.isNaN(sourceDate.getTime()) ? sourceDate : undefined
+  return (
+    <p className="data-notice">
+      {validDate && source.id === 'worldbank' && (
+        <span className="fersk">Oppdatert <time dateTime={source.fetchedAt}>{sourceDateFormat.format(validDate)}</time></span>
+      )}
+      {validDate && source.id === 'ssb' && (
+        <span>Hentet <time dateTime={source.fetchedAt}>{sourceDateFormat.format(validDate)}</time></span>
+      )}
+      <span className="source-label">Kilde: {source.label}</span>
+    </p>
+  )
+}
+
 function SuccessContent({ series }: { series: IndicatorSeries }) {
   const [periodSelection, setPeriodSelection] = useState<PeriodSelection>(25)
   const [visibleCodes, setVisibleCodes] = useState<Set<RegionCode>>(() => new Set(series.regions.map((region) => region.code)))
@@ -263,9 +283,12 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
             </div>
           </fieldset>}
         </div>
-        <p id="chart-data-description" className="visually-hidden">Linjegraf med {series.title} for valgt periode og land. Eksakte verdier finnes i tabellen under grafen.</p>
+        <p id="chart-data-description" className="visually-hidden">
+          Linjegraf med {series.title} for valgt periode og land. Eksakte verdier finnes i tabellen under grafen.
+          {latestPeriod && ` Korallprikken markerer siste periode med tall i utvalget, ${latestPeriod}.`}
+        </p>
         <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" />
-        <p className="data-notice">Kilde: {series.source.label}</p>
+        <ChartSource source={series.source} />
         <DataTable series={visibleSeries} />
       </section>
       {series.indicator === 'cpi_annual_total' ? (

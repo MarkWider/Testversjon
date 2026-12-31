@@ -228,3 +228,13 @@ tjenestens routing og, som avgrenset og koordinert tillegg, World Bank-adapteren
 slik at arvede navn som `toString` er ukjente id-er (`not_found`, ingen
 nettverkskall). Ingen bredere refaktorering.
 
+## DEC-011
+
+Human Owner har valgt [designpakken for Norge i tall](design/DESIGN.md) som
+visuell standard for logo, temaikoner, farger, typografi og figurer. Bruk
+pakkeressursene direkte og hent fargene fra de felles CSS-variablene.
+
+Pilotens tidsserier bruker heltrukken linje for Norge, stiplet for Sverige og
+prikket for Danmark. Korallpunktet markerer siste periode med tilgjengelige
+data i visningen. Kildens oppdateringsdato vises der den finnes. For SSB
+vises hentedatoen som hentedato, slik at den ikke antyder ny publisering.

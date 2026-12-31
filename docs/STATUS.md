@@ -2,6 +2,10 @@
 
 ## Current state
 
+Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
+ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som
+referanse for videre utvikling.
+
 Baseline (#1), data-kontrakt-proposal (#2), foundation-laget (#3),
 frontend-migreringen (#4), World Bank-adapteren (#5) og World Bank-aktiveringen
 (#8) er merget til `main`. Designgrunnlaget (`docs/DESIGN_SYSTEM.md`, #9) er også

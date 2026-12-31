@@ -218,6 +218,10 @@ les:
 5. `docs/STATUS.md`
 6. åpne pull requests
 
+Ved oppgaver om grensesnitt eller figurer skal ChatGPT Work, Codex og Claude Code
+bruke det [gjeldende designgrunnlaget](DESIGN_SYSTEM.md) og
+[designpakken](design/DESIGN.md) fra samme GitHub-revisjon som oppgaven gjelder.
+
 Hvis chat og GitHub motsier hverandre om teknisk status, gjelder GitHub normalt.
 Styringsdokumentene skal holdes korte og oppdaterte, slik at prosjektet kan
 flyttes mellom agenter og modeller uten en stor chatlogg.

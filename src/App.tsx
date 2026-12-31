@@ -40,12 +40,16 @@ export default function App() {
   const [selection, setSelection] = useState(ECONOMY_MENU.items[0])
   const indicator = selection.id
   const isCpi = indicator === 'cpi_annual_total'
+  const themeIcon = isCpi ? 'priser' : 'okonomi'
 
   return (
     <main>
       <header className="site-header">
         <a className="wordmark" href="#main-content" aria-label="Norge i tall, til innholdet">
-          Norge i tall
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcSet={`${import.meta.env.BASE_URL}design/logo/logo-mork.svg`} />
+            <img src={`${import.meta.env.BASE_URL}design/logo/logo-lys.svg`} width="477" height="148" alt="" />
+          </picture>
         </a>
         <label className="economy-menu">
           {ECONOMY_MENU.label}
@@ -62,8 +66,15 @@ export default function App() {
       </header>
 
       <section className={isCpi ? 'hero hero--cpi' : 'hero'} aria-labelledby="page-title">
-        <p className="eyebrow">{ECONOMY_MENU.label} / Innsikt</p>
+        <p className="eyebrow topic">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcSet={`${import.meta.env.BASE_URL}design/temaikoner-mork/${themeIcon}.svg`} />
+            <img src={`${import.meta.env.BASE_URL}design/temaikoner-lys/${themeIcon}.svg`} width="40" height="40" alt="" />
+          </picture>
+          {isCpi ? 'Økonomi / Priser' : 'Økonomi / Innsikt'}
+        </p>
         <h1 id="page-title">{selection.label}</h1>
+        <div className="linje hero-line" aria-hidden="true" />
         <p className="intro">
           {isCpi
             ? 'Hvordan har det samlede prisnivået i Norge utviklet seg over tid? Se SSBs årlige gjennomsnitt for konsumprisindeksen.'
