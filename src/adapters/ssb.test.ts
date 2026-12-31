@@ -72,7 +72,7 @@ describe('SSB_INDICATORS', () => {
   it('maps cpi_annual_total to the annual table 14701, not the monthly 14700', () => {
     expect(SSB_INDICATORS[ID].tableId).toBe('14701')
     expect(SSB_INDICATORS[ID].contentsCode).toBe('KpiAar')
-    expect(SSB_INDICATORS[ID].groupCode).toBe('00')
+    expect(SSB_INDICATORS[ID].selection).toEqual({ VareTjenesteGrp: '00' })
   })
 })
 

@@ -17,6 +17,12 @@
 //
 // Index LEVEL only. Year-on-year percentage change ("Aarsendring") is a
 // different measure and is never mixed into this series.
+//
+// Second indicator: `population_total` = Norway's population on 1 January,
+// table 05803, the national series, from 1816 (earlier years are estimated
+// mean population, a different definition). Table 06913 is deliberately not
+// used: it differs for several years before 1971. See
+// docs/sources/ssb-population-annual.md.
 
 import type {
   GetIndicatorOptions,
@@ -36,24 +42,31 @@ const SSB_API = 'https://data.ssb.no/api/pxwebapi/v2'
 const SOURCE_ID = 'ssb'
 const SOURCE_LABEL = 'Statistisk sentralbyrå'
 
-/** SSB dimension ids used by the KPI tables. */
-const DIM_GROUP = 'VareTjenesteGrp'
+/** SSB dimension ids every table we use has. */
 const DIM_CONTENTS = 'ContentsCode'
 const DIM_TIME = 'Tid'
-/** The exact dimension set the adapter's request selects and validates. */
-const EXPECTED_DIMENSIONS: readonly string[] = [DIM_GROUP, DIM_CONTENTS, DIM_TIME]
 
 interface SsbIndicatorSpec {
   /** SSB table id, e.g. "14701". */
   tableId: string
   /** Value of the ContentsCode dimension, e.g. "KpiAar" (index level). */
   contentsCode: string
-  /** Value of the VareTjenesteGrp dimension, e.g. "00" ("I alt"). */
-  groupCode: string
-  /** Base period SSB must report for the contents code; guards the unit label. */
-  basePeriod: string
+  /**
+   * One value for every other dimension of the table, e.g.
+   * `{ VareTjenesteGrp: '00' }`. Together with contents and time this is the
+   * exact dimension set the response must have.
+   */
+  selection: Readonly<Record<string, string>>
+  /** Time definition SSB must report, e.g. "Average" or "Stock". */
+  measuringType: string
+  /** Base period SSB must report (indices only); guards the unit label. */
+  basePeriod?: string
+  /** Reference date SSB must report (stocks); guards the subtitle. */
+  refPeriod?: string
   /** Regex a period code must match (annual: four digits). */
   periodPattern: RegExp
+  /** Earliest period we publish; earlier ones have another definition. */
+  firstPeriod?: string
   title: string
   subtitle?: string
   unit: IndicatorUnit
@@ -64,12 +77,25 @@ export const SSB_INDICATORS: Record<string, SsbIndicatorSpec> = {
   cpi_annual_total: {
     tableId: '14701',
     contentsCode: 'KpiAar',
-    groupCode: '00',
+    selection: { VareTjenesteGrp: '00' },
+    measuringType: 'Average',
     basePeriod: '2025',
     periodPattern: /^\d{4}$/,
     title: 'Konsumprisindeks (KPI), totalindeks',
     subtitle: 'Årsgjennomsnitt, indeksnivå',
     unit: { code: 'Indeks (2025=100)', display: 'number', decimals: 1 },
+  },
+  population_total: {
+    tableId: '05803',
+    contentsCode: 'Personer',
+    selection: {},
+    measuringType: 'Stock',
+    refPeriod: '1.1.',
+    periodPattern: /^\d{4}$/,
+    firstPeriod: '1816',
+    title: 'Folketall',
+    subtitle: 'Per 1. januar',
+    unit: { code: 'personer', display: 'number', decimals: 0 },
   },
 }
 
@@ -81,7 +107,7 @@ function specFor(indicatorId: string): SsbIndicatorSpec | undefined {
   return Object.hasOwn(SSB_INDICATORS, indicatorId) ? SSB_INDICATORS[indicatorId] : undefined
 }
 
-/** The single region this adapter serves. Table 14701 is national only. */
+/** The single region this adapter serves: every indicator is national. */
 const NORWAY: RegionMeta = { code: 'NO', name: 'Norge' }
 const REGION_ORDER = [NORWAY.code]
 
@@ -261,44 +287,40 @@ export function normalizeSsb(
   // dimension (even a one-category one) means SSB changed the table shape; we
   // must not silently pick one of its categories and present a sub-series as
   // the national total.
-  const unexpected = dataset.ids.filter((d) => !EXPECTED_DIMENSIONS.includes(d))
+  const expected = [...Object.keys(spec.selection), DIM_CONTENTS, DIM_TIME]
+  const unexpected = dataset.ids.filter((d) => !expected.includes(d))
   if (unexpected.length > 0) {
     throw invalid(
       `SSB-datasettet har uventede dimensjoner: ${unexpected.map((d) => `«${d}»`).join(', ')}. ` +
-        'Adapteren godtar bare nøyaktig ' +
-        `${EXPECTED_DIMENSIONS.map((d) => `«${d}»`).join(', ')}.`,
+        `Adapteren godtar bare nøyaktig ${expected.map((d) => `«${d}»`).join(', ')}.`,
     )
   }
-  for (const dim of EXPECTED_DIMENSIONS) {
+  for (const dim of expected) {
     if (!Object.hasOwn(dataset.dimensions, dim)) {
       throw invalid(`SSB-datasettet mangler dimensjonen «${dim}».`)
     }
   }
 
   const contents = dataset.dimensions[DIM_CONTENTS]
-  const group = dataset.dimensions[DIM_GROUP]
   const time = dataset.dimensions[DIM_TIME]
-  const contentsPos = contents.codes.indexOf(spec.contentsCode)
-  const groupPos = group.codes.indexOf(spec.groupCode)
-  if (contentsPos < 0) {
-    throw invalid(`SSB-datasettet har ikke statistikkvariabelen «${spec.contentsCode}».`)
-  }
-  if (groupPos < 0) {
-    throw invalid(`SSB-datasettet har ikke vare- og tjenestegruppen «${spec.groupCode}».`)
-  }
+  const fixed: Array<[string, string]> = [[DIM_CONTENTS, spec.contentsCode], ...Object.entries(spec.selection)]
+  const positions = fixed.map(([dim, code]) => {
+    const pos = dataset.dimensions[dim].codes.indexOf(code)
+    if (pos < 0) throw invalid(`SSB-datasettet har ikke «${code}» i dimensjonen «${dim}».`)
+    return [dim, pos] as const
+  })
 
   // Guard the hard-coded presentation: fail loudly if SSB changes the base
   // year or the time definition instead of silently mislabelling the series.
-  const basePeriod = extString(contents.extension, 'basePeriod', spec.contentsCode)
-  if (basePeriod !== spec.basePeriod) {
-    throw invalid(
-      `SSB-basisåret er «${basePeriod ?? 'ukjent'}», forventet «${spec.basePeriod}». Enhetsmerkingen må oppdateres.`,
-    )
+  const guard = (key: string, wanted: string, what: string) => {
+    const actual = extString(contents.extension, key, spec.contentsCode)
+    if (actual !== wanted) {
+      throw invalid(`SSB-${what} er «${actual ?? 'ukjent'}», forventet «${wanted}». Merkingen må oppdateres.`)
+    }
   }
-  const measuring = extString(contents.extension, 'measuringType', spec.contentsCode)
-  if (measuring !== 'Average') {
-    throw invalid(`SSB-målingstypen er «${measuring ?? 'ukjent'}», forventet «Average» (årsgjennomsnitt).`)
-  }
+  if (spec.basePeriod) guard('basePeriod', spec.basePeriod, 'basisåret')
+  if (spec.refPeriod) guard('refperiod', spec.refPeriod, 'referansetidspunktet')
+  guard('measuringType', spec.measuringType, 'målingstypen')
 
   // Row-major strides over the storage order given by `id`.
   const strides = new Array<number>(dataset.ids.length).fill(1)
@@ -306,9 +328,9 @@ export function normalizeSsb(
     strides[i] = strides[i + 1] * dataset.sizes[i + 1]
   }
   const stride = (dim: string) => strides[dataset.ids.indexOf(dim)]
-  const base = contentsPos * stride(DIM_CONTENTS) + groupPos * stride(DIM_GROUP)
+  const base = positions.reduce((sum, [dim, pos]) => sum + pos * stride(dim), 0)
 
-  const points: IndicatorPoint[] = time.codes.map((period, timePos) => {
+  const allPoints: IndicatorPoint[] = time.codes.map((period, timePos) => {
     if (!spec.periodPattern.test(period)) {
       throw invalid(`SSB-perioden «${period}» er ikke et årstall.`)
     }
@@ -318,6 +340,9 @@ export function normalizeSsb(
       value: dataset.values[base + timePos * stride(DIM_TIME)],
     }
   })
+
+  const { firstPeriod } = spec
+  const points = firstPeriod ? allPoints.filter((p) => p.period >= firstPeriod) : allPoints
 
   if (points.length === 0) {
     throw new IndicatorError('not_found', `SSB returnerte ingen observasjoner for «${indicatorId}».`)
@@ -343,14 +368,16 @@ export function normalizeSsb(
 
 // --- fetch orchestration ---------------------------------------------------
 
-/** Build the data URL: one table, one contents code, one group, all periods. */
+/** Build the data URL: one table, one value per non-time dimension, all periods. */
 export function buildSsbUrl(spec: SsbIndicatorSpec): string {
   const params = new URLSearchParams({
     lang: 'no',
     outputFormat: 'json-stat2',
   })
   params.set(`valuecodes[${DIM_CONTENTS}]`, spec.contentsCode)
-  params.set(`valuecodes[${DIM_GROUP}]`, spec.groupCode)
+  for (const [dim, code] of Object.entries(spec.selection)) {
+    params.set(`valuecodes[${dim}]`, code)
+  }
   // All periods; the period window is applied client-side so the request is
   // identical whatever from/to a caller passes (one cacheable, tiny call).
   params.set(`valuecodes[${DIM_TIME}]`, '*')

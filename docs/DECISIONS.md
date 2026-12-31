@@ -292,3 +292,20 @@ De fem temaene i forslag C; temalisten i tidligere designgrunnlag.
 Consequences:
 Forslag C (DEC-013) gir visuell stil; navigasjonen følger denne beslutningen.
 Menyen «Økonomi» (issue #23) erstattes når den nye navigasjonen bygges.
+
+## DEC-015
+
+Decision:
+`population_total` hentes fra SSB tabell 05803 (folketall 1. januar, hele
+landet), publisert fra 1816.
+
+Reason:
+05803 er den lange nasjonale serien. Tabell 06913 avviker fra den i 14 av årene
+1952–1970. Tall før 1816 har en annen definisjon (beregnet middelfolkemengde).
+
+Alternatives:
+06913 (1951–, med regioner); hele 05803 fra 1735.
+
+Consequences:
+Bare hele landet. Fylker og kommuner krever eget kildevalg. SSB-adapteren er
+generalisert til å velge verdier per tabell; kontrakten er uendret.

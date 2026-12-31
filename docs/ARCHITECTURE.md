@@ -66,7 +66,7 @@ CORS åpen) og normaliserer til `IndicatorSeries` med `parseSsbPayload` +
 ikke posisjon; `null` blir hull; endret basisår eller målingstype gir `invalid`.
 `getIndicatorData` velger kilde per indikator-id (`routeFor`, DEC-010): SSB-ider
 får ingen standard periodevindu, mens World Bank beholder pilotvinduet.
-Kilde- og metodenotat: `docs/sources/ssb-cpi-annual.md`. Nettverkstest:
+Kilde- og metodenotat: `docs/sources/ssb-cpi-annual.md`. Samme adapter leverer `population_total` (tabell 05803, fra 1816, DEC-015): `docs/sources/ssb-population-annual.md`. Nettverkstest:
 `pnpm test:live` (ikke del av `pnpm test`).
 
 Senere kilder (Eurostat, OECD) legges til på samme måte, med en resolver som
