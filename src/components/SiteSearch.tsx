@@ -14,8 +14,8 @@ export default function SiteSearch({ open, onToggle, onClose }: { open: boolean;
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const first = hits.find((hit) => hit.href)
-    if (!first?.href) return
+    const first = hits[0]
+    if (!first) return
     onClose()
     window.location.hash = first.href
   }
@@ -39,9 +39,7 @@ export default function SiteSearch({ open, onToggle, onClose }: { open: boolean;
           <ul>
             {hits.map((hit) => (
               <li key={`${hit.context}/${hit.label}`}>
-                {hit.href
-                  ? <a href={hit.href} onClick={onClose}>{hit.label}</a>
-                  : <span className="menu-soon">{hit.label} <em>Kommer</em></span>}
+                <a href={hit.href} onClick={onClose}>{hit.label}</a>
                 <span className="search-context">{hit.context}</span>
               </li>
             ))}

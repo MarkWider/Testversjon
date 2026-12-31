@@ -9,9 +9,7 @@ export function TopicLinks({ area }: { area: Area }) {
       <li><a className="menu-overview" href={areaPath(area)}>Oversikt: {area.name}</a></li>
       {area.topics.map((topic) => (
         <li key={topic.slug}>
-          {topic.ready
-            ? <a href={topicPath(area, topic)}>{topic.name}</a>
-            : <span className="menu-soon">{topic.name} <em>Kommer</em></span>}
+          <a href={topicPath(area, topic)}>{topic.name}</a>
         </li>
       ))}
     </ul>

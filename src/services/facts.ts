@@ -10,6 +10,10 @@ export interface Fact {
   readonly topic: string
   readonly question: string
   readonly statement: string
+  /** What the number measures, in plain words. */
+  readonly explanation: string
+  /** What the reader must not conclude from it. */
+  readonly caveat: string
   /** The period the numbers are for. */
   readonly period: string
   /** The numbers in the statement, in SSB's unit and in the order of the query. */
@@ -24,7 +28,29 @@ export interface Fact {
 
 const CHECKED = '2026-12-31'
 const fact = (topic: string, tableId: string, query: Record<string, string>, period: string, unit: string, values: number[], question: string, statement: string): Fact =>
-  ({ topic, tableId, query, period, unit, values, question, statement, checked: CHECKED })
+  ({ topic, tableId, query, period, unit, values, question, statement, ...TEXTS[topic], checked: CHECKED })
+
+/** Explanation and reservation per topic. */
+const TEXTS: Record<string, { explanation: string; caveat: string }> = {
+  'arbeid-og-privatokonomi': { explanation: 'Arbeidsledige er de som er uten arbeid, har søkt jobb og kan begynne. Arbeidsstyrken er de sysselsatte og de ledige.', caveat: 'Tallet kommer fra en utvalgsundersøkelse, og måten å måle på ble endret i 2006 og 2021. NAVs tall over registrerte ledige er noe annet.' },
+  'bolig': { explanation: 'Andelen viser hvor mange husholdninger som leier, av alle husholdninger.', caveat: 'Andelen husholdninger er ikke det samme som andelen personer, og den varierer mye med alder og bosted.' },
+  'utdanning': { explanation: 'Kort høyere utdanning er til og med fire år, lang er mer enn fire år.', caveat: 'Fagskole og videregående opplæring er ikke med i disse to andelene.' },
+  'helse-og-omsorg': { explanation: 'Forventet levealder er hvor mange år et nyfødt barn ville levd hvis dødeligheten i året holdt seg uendret.', caveat: 'Tallet er ikke en spådom om hvor gammel et barn født dette året faktisk blir.' },
+  'kultur-og-fritid': { explanation: 'Ett besøk er én billett til én forestilling.', caveat: 'Tallet viser ikke hvor mange forskjellige personer som gikk på kino.' },
+  'bedrifter-og-naringer': { explanation: 'En konkurs åpnes av retten når en virksomhet eller person ikke kan betale gjelden sin.', caveat: 'Antallet sier ikke hvor store virksomhetene var eller hvor mange som mistet jobben.' },
+  'handel-med-utlandet': { explanation: 'Eksport er varer og tjenester solgt til utlandet.', caveat: 'Beløpet er i løpende priser. Store endringer kan skyldes priser på olje og gass og valutakurs, ikke bare mengde.' },
+  'teknologi-og-innovasjon': { explanation: 'Forskning og utvikling i næringslivet, instituttene og universitetene og høgskolene.', caveat: '2024 er det siste året med publiserte tall. Utgifter sier ikke hva forskningen har gitt.' },
+  'transport-og-infrastruktur': { explanation: 'Personbiler registrert med elektrisitet som drivstoff.', caveat: 'Ladbare hybrider er ikke med. Fra 2025 plasseres leasede biler hos leietakeren.' },
+  'skatter-og-avgifter': { explanation: 'Merverdiavgiften (moms) legges på salg av de fleste varer og tjenester.', caveat: 'Beløpet er i løpende priser, så en økning inneholder prisvekst.' },
+  'velferdsordninger': { explanation: 'Sosial beskyttelse er en internasjonal formålsgruppe som blant annet omfatter pensjon, sykdom og uførhet, familie og arbeidsledighet.', caveat: 'Gruppen er bredere enn trygdeutbetalinger, og helseutgifter er ikke med.' },
+  'kommuner-og-tjenester': { explanation: 'Kommuneforvaltningen omfatter kommuner og fylkeskommuner.', caveat: 'Totalen viser ikke forskjeller mellom kommunene eller hvor gode tjenestene er.' },
+  'demokrati-og-deltakelse': { explanation: 'Andelen av de stemmeberettigede som stemte.', caveat: 'Tallet sier ikke hvorfor folk stemte eller lot være.' },
+  'trygghet-og-beredskap': { explanation: 'Lovbrudd som er anmeldt til politiet i løpet av året.', caveat: 'Endringer kan skyldes anmeldelser og politiets prioriteringer, ikke bare antall lovbrudd.' },
+  'energi-og-kraft': { explanation: 'All elektrisk kraft produsert i Norge i løpet av året.', caveat: 'Produksjonen varierer mye med nedbør og vind. Den er ikke det samme som forbruket.' },
+  'olje-og-gass': { explanation: 'Produksjonen av naturgass målt som energiinnhold.', caveat: 'Olje og andre væsker fra sokkelen er ikke med i tallet.' },
+  'natur-og-arealbruk': { explanation: 'Areal på land som er vernet etter naturvernlovgivningen.', caveat: 'Tallet inkluderer Svalbard, og sier ikke noe om naturen utenfor verneområdene.' },
+  'ressursbruk-og-avfall': { explanation: 'Avfall som ble levert til behandling i Norge, etter SSBs avfallsregnskap.', caveat: 'Forurensede masser er ikke med. Mengden sier ikke hvor mye som gjenvinnes.' },
+}
 
 export const FACTS: readonly Fact[] = [
   fact('arbeid-og-privatokonomi', '05111', { ArbStyrkStatus: '2', Kjonn: '0', Alder: '15-74', ContentsCode: 'Prosent', Tid: '2025' }, '2025', 'prosent', [4.5],

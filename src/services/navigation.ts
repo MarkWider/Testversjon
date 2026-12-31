@@ -6,8 +6,6 @@ export interface Topic {
   readonly name: string
   /** What the topic page covers. */
   readonly covers: string
-  /** False shows «Kommer» and no link. */
-  readonly ready: boolean
 }
 
 export interface Area {
@@ -26,7 +24,7 @@ export interface Area {
   readonly topics: readonly Topic[]
 }
 
-const topic = (slug: string, name: string, covers: string, ready = false): Topic => ({ slug, name, covers, ready })
+const topic = (slug: string, name: string, covers: string): Topic => ({ slug, name, covers })
 
 export const AREAS: readonly Area[] = [
   {
@@ -39,7 +37,7 @@ export const AREAS: readonly Area[] = [
     image: 'mennesker',
     color: '--tema-folk',
     topics: [
-      topic('befolkning', 'Befolkning', 'Folketall, alder, fødsler, flytting, innvandring og integrering.', true),
+      topic('befolkning', 'Befolkning', 'Folketall, alder, fødsler, flytting, innvandring og integrering.'),
       topic('arbeid-og-privatokonomi', 'Arbeid og privatøkonomi', 'Sysselsetting, ledighet, lønn, kjøpekraft, gjeld, sparing, ulikhet og utenforskap.'),
       topic('bolig', 'Bolig', 'Boligpriser, husleie, bokostnader, eie og leie, boligbygging og boforhold.'),
       topic('utdanning', 'Utdanning', 'Barnehage, skole, videregående, fagutdanning, høyere utdanning og kompetanse.'),
@@ -57,7 +55,7 @@ export const AREAS: readonly Area[] = [
     image: 'okonomi',
     color: '--tema-okonomi',
     topics: [
-      topic('norsk-okonomi', 'Norsk økonomi', 'BNP, Fastlands-Norge, vekst, produktivitet, investeringer og prisutvikling.', true),
+      topic('norsk-okonomi', 'Norsk økonomi', 'BNP, Fastlands-Norge, vekst, produktivitet, investeringer og prisutvikling.'),
       topic('bedrifter-og-naringer', 'Bedrifter og næringer', 'Næringssammensetning, etableringer, konkurser, lønnsomhet og arbeidsplasser.'),
       topic('handel-med-utlandet', 'Handel med utlandet', 'Eksport, import, handelspartnere og handelsbalanse.'),
       topic('teknologi-og-innovasjon', 'Teknologi og innovasjon', 'Forskning, utvikling, digitalisering og nye virksomheter.'),

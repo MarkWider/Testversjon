@@ -40,6 +40,14 @@ const DEFINITIONS: Record<string, { definition: string; caveat: string }> = {
     definition: 'Endring i folketallet fra 1. januar året før til 1. januar i året som vises, i prosent.',
     caveat: 'Vekst i prosent sier ikke hvorfor folketallet endrer seg. Fødsler, dødsfall og flytting må ses hver for seg.',
   },
+  health_expenditure_share: {
+    definition: 'Offentlig forvaltnings utgifter til helse som andel av utgiftene til alle formål.',
+    caveat: 'Gjelder hele offentlig forvaltning, ikke bare statsbudsjettet. Andelen kan endre seg fordi andre utgifter endres, ikke bare helseutgiftene.',
+  },
+  greenhouse_gas_emissions: {
+    definition: 'Utslipp av klimagasser fra norsk territorium, målt i CO2-ekvivalenter.',
+    caveat: 'Utenriks sjøfart og luftfart er ikke med. Tallene viser ikke klimaavtrykket av det vi forbruker.',
+  },
   cpi_annual_total: {
     definition: 'Konsumprisindeksens totalindeks for Norge, som årsgjennomsnitt. Verdiene er indeksnivå, ikke prosentvis prisvekst.',
     caveat: 'Indeksen viser et samlet prisnivå. Ulike husholdninger kan oppleve prisendringer forskjellig.',
@@ -169,5 +177,51 @@ export function growthFindings(series: IndicatorSeries, full: IndicatorSeries): 
     heading: latest[0].value > latest[1].value ? `${latest[0].name} vokste raskest til 1. januar ${year}` : `Delt toppvekst til 1. januar ${year}`,
     lead: `Fra 1. januar ${Number(year) - 1} til 1. januar ${year}: ${listed}.`,
     notes,
+  }
+}
+
+export function healthFindings(series: IndicatorSeries): Findings {
+  const values = observed(series)
+  const first = values[0]
+  const last = values.at(-1)
+  const notes = ['Andelen gjelder hele offentlig forvaltning, både stat og kommuner.', 'En andel kan endre seg både fordi helseutgiftene endres og fordi andre utgifter endres.']
+  if (!first || !last) return { heading: 'Ingen tall i utvalget', lead: 'Prøv en annen periode.', notes }
+  const highest = values.reduce((best, point) => (point.value > best.value ? point : best))
+  notes.unshift(`Høyeste andel i utvalget var ${formatValue(highest.value, series.unit)}, i ${highest.period}.`)
+  return {
+    heading: `Helse utgjorde ${formatValue(last.value, series.unit)} av de offentlige utgiftene i ${last.period}`,
+    lead: first === last ? 'Utvalget har bare ett år.' : `I ${first.period} var andelen ${formatValue(first.value, series.unit)}.`,
+    notes,
+  }
+}
+
+/** `full` gives the comparison with the first published year, whatever the period. */
+export function emissionFindings(series: IndicatorSeries, full: IndicatorSeries): Findings {
+  const values = observed(series)
+  const first = values[0]
+  const last = values.at(-1)
+  const notes = ['Utslippene er regnet om til CO2-ekvivalenter, slik at ulike gasser kan summeres.', 'Utenriks sjøfart og luftfart er ikke med.']
+  if (!first || !last || !first.value) return { heading: 'Ingen tall i utvalget', lead: 'Prøv en annen periode.', notes }
+  const compare = (from: number) => {
+    const change = 100 * (last.value / from - 1)
+    return `${percent(Math.abs(change))} ${change >= 0 ? 'høyere' : 'lavere'}`
+  }
+  const start = observed(full)[0]
+  if (start && start.period !== first.period && start.value) notes.unshift(`Sammenlignet med ${start.period} var utslippene ${compare(start.value)} i ${last.period}.`)
+  return {
+    heading: first === last ? `Utslippene i ${last.period}` : `Utslippene var ${compare(first.value)} i ${last.period} enn i ${first.period}`,
+    lead: `I ${last.period} var utslippene ${formatValue(last.value, series.unit)} tusen tonn CO2-ekvivalenter.`,
+    notes,
+  }
+}
+
+/** Findings for every indicator except GDP, which compares countries itself. */
+export function findingsFor(visible: IndicatorSeries, full: IndicatorSeries): Findings {
+  switch (visible.indicator) {
+    case 'population_total': return populationFindings(visible)
+    case 'population_growth': return growthFindings(visible, full)
+    case 'health_expenditure_share': return healthFindings(visible)
+    case 'greenhouse_gas_emissions': return emissionFindings(visible, full)
+    default: return cpiFindings(visible)
   }
 }

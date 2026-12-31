@@ -43,9 +43,8 @@ Gjelder alle tall i Norge i tall: grafer, nøkkeltall og korte faktasider
 ## Status
 
 BNP og KPI viser klikkbare lenker ved grafen, under «Om tallene» og i
-feilmeldingen når kilden ikke svarer. Siden «Kilder» lister tabellene til alle
-indikatorene. Temasidene per tabell og utdragenes tabeller kommer med oppgave G
-i [POC-ROADMAP.md](../POC-ROADMAP.md).
+feilmeldingen når kilden ikke svarer. Siden «Kilder» lister hver tabell i bruk
+og temasidene som bruker den (`src/services/sourceList.ts`).
 
 | Trenger | Bruk |
 |---|---|

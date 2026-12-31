@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatValue } from './formatValue'
+import { formatCompactValue, formatValue } from './formatValue'
 
 describe('formatValue', () => {
   it('formats currency from unit metadata', () => {
@@ -13,5 +13,11 @@ describe('formatValue', () => {
 
   it('labels null values as missing data', () => {
     expect(formatValue(null, { code: 'count', display: 'number' })).toBe('Ingen data')
+  })
+})
+
+describe('axis labels', () => {
+  it('writes plain numbers below a million in full', () => {
+    expect(formatCompactValue(60_000, { code: '1 000 tonn', display: 'number' })).toBe('60\u00a0000')
   })
 })

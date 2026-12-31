@@ -12,10 +12,9 @@ export default function AreaPage({ area }: { area: Area }) {
       </section>
       <ul className="topic-grid">
         {area.topics.map((topic) => (
-          <li key={topic.slug} className={topic.ready ? 'topic-card' : 'topic-card topic-card--soon'} style={{ borderTopColor: `var(${area.color})` }}>
-            <h2>{topic.ready ? <a href={topicPath(area, topic)}>{topic.name}</a> : topic.name}</h2>
+          <li key={topic.slug} className="topic-card" style={{ borderTopColor: `var(${area.color})` }}>
+            <h2><a href={topicPath(area, topic)}>{topic.name}</a></h2>
             <p>{topic.covers}</p>
-            {!topic.ready && <p className="soon-label">Kommer</p>}
           </li>
         ))}
       </ul>

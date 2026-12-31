@@ -21,7 +21,7 @@ export function parseRoute(hash: string): Route {
   const area = findArea(areaSlug)
   if (!area || rest) return { page: 'notfound' }
   if (!topicSlug) return { page: 'area', area }
-  const topic = area.topics.find((item) => item.slug === topicSlug && item.ready)
+  const topic = area.topics.find((item) => item.slug === topicSlug)
   return topic ? { page: 'topic', area, topic, params: new URLSearchParams(query) } : { page: 'notfound' }
 }
 

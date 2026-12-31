@@ -4,7 +4,7 @@ En nettside som viser utviklingen i Norge med offisiell statistikk, forklaringer
 
 ## Hva appen viser
 
-Forside, fire områder med 22 temaer, søk og sidene «Om Norge i tall», «Metode» og «Kilder». To temasider har grafer:
+Forside, fire områder med 22 temasider, søk og sidene «Om Norge i tall», «Metode» og «Kilder». Fire temasider har grafer:
 
 | Temaside | Indikator | Kilde | Geografi | Enhet |
 |---|---|---|---|---|
@@ -12,8 +12,10 @@ Forside, fire områder med 22 temaer, søk og sidene «Om Norge i tall», «Meto
 | Befolkning | Årlig befolkningsvekst (beregnet) | Eurostat `demo_gind` | Norge, Sverige, Danmark | Prosent |
 | Norsk økonomi | BNP per innbygger | Verdensbanken `NY.GDP.PCAP.CD` | Norge, Sverige, Danmark | Løpende USD |
 | Norsk økonomi | Konsumprisindeks, årsgjennomsnitt | SSB, tabell 14701 | Norge | Indeks (2025=100) |
+| Offentlig økonomi | Helsens andel av offentlige utgifter (beregnet) | SSB, tabell 14669 | Norge | Prosent |
+| Klima og utslipp | Klimagassutslipp | SSB, tabell 13931 | Norge | 1 000 tonn CO2-ekvivalenter |
 
-Klart i datalaget, men ikke vist ennå: helseandel av offentlige utgifter (SSB 14669), klimagassutslipp (SSB 13931) og [18 korte utdrag](docs/sources/short-facts.md). De øvrige 20 temaene er merket «Kommer».
+De 18 andre temasidene viser [én kontrollert opplysning](docs/sources/short-facts.md) hver, lagret med kontrolldato.
 
 Tallene til grafene hentes direkte fra kilden når siden åpnes. Det finnes ingen backend, database eller mellomlagring. Bildene på forsiden er AI-genererte illustrasjoner.
 

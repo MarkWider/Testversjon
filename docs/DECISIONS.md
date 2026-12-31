@@ -423,3 +423,21 @@ Beregne andelen i frontend; lagre ferdige tall.
 Consequences:
 Ingen endring i datakontrakten. Indikatorene står på siden «Kilder», men vises
 ikke i grafer før oppgave G.
+
+## DEC-022
+
+Decision:
+Temasider uten graf viser spørsmål, én lagret opplysning, forklaring, forbehold,
+periode, kildelenker og kontrolldato. «Kommer» er fjernet. «Se også»-lenker
+ligger i `src/services/related.ts`. Claude Code har utført oppgave G (planen ga
+den til Codex) på oppdrag fra Human Owner.
+
+Reason:
+Planen krever meningsfullt innhold på alle 22 temasider.
+
+Alternatives:
+Vente på Codex; hente alle 18 tall direkte fra SSB ved sidevisning.
+
+Consequences:
+De 18 tallene må oppdateres manuelt. `pnpm test:live` sier fra når SSB har endret
+et tall for den lagrede perioden, men ikke når en nyere periode finnes.

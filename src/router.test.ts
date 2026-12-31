@@ -15,11 +15,11 @@ describe('routes', () => {
     for (const hash of ['', '#', '#/']) expect(parseRoute(hash).page).toBe('front')
   })
 
-  it('opens every area and every ready topic from its own path', () => {
+  it('opens every area and every topic from its own path', () => {
     for (const area of AREAS) {
       expect(parseRoute(areaPath(area))).toEqual({ page: 'area', area })
       for (const topic of area.topics) {
-        expect(parseRoute(topicPath(area, topic)).page).toBe(topic.ready ? 'topic' : 'notfound')
+        expect(parseRoute(topicPath(area, topic)).page).toBe('topic')
       }
     }
   })
