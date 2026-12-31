@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import ErrorBoundary from './components/ErrorBoundary'
 import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
 import AreaPage from './pages/AreaPage'
@@ -49,7 +50,7 @@ export default function App() {
     <div className="site">
       <button type="button" className="skip-link" onClick={() => mainRef.current?.focus()}>Hopp til innholdet</button>
       <SiteHeader path={path} />
-      <main ref={mainRef} tabIndex={-1}><Page route={route} /></main>
+      <main ref={mainRef} tabIndex={-1}><ErrorBoundary key={path}><Page route={route} /></ErrorBoundary></main>
       <SiteFooter />
     </div>
   )

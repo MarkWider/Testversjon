@@ -6,7 +6,10 @@ export default function FrontPage() {
   return (
     <>
       <section className="front-hero" aria-labelledby="page-title">
-        <img className="front-image" src={asset('bilder/forside.jpg')} alt="" width="1536" height="1024" />
+        <picture>
+          <source media="(max-width: 620px)" srcSet={asset('bilder/forside-800.jpg')} />
+          <img className="front-image" src={asset('bilder/forside.jpg')} alt="" width="1536" height="1024" />
+        </picture>
         <div className="front-intro">
           <p className="eyebrow">VELKOMMEN TIL NORGE I TALL</p>
           <h1 id="page-title">Tall som forklarer Norge</h1>
