@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { IndicatorSeries } from './contracts/indicator'
-import { startIndicatorRequest } from './App'
+import type { IndicatorSeries } from '../contracts/indicator'
+import { startIndicatorRequest } from './startIndicatorRequest'
 
 describe('indicator requests', () => {
   it('does not display a delayed response after switching indicators', async () => {

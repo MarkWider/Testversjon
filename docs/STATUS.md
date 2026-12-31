@@ -2,15 +2,15 @@
 
 ## Current state
 
-Appen er publisert på <https://markwider.github.io/Testversjon/> (DEC-012).
-Human Owner har bekreftet at grafene virker på mobil. Neste produktsteg er
-forsiden i forslag C (DEC-013).
+Appen er publisert på <https://markwider.github.io/Testversjon/> (DEC-012) med
+forsiden fra forslag C og de fire hovedmenyene (DEC-013, DEC-014, DEC-020).
+«Norsk økonomi» har BNP og KPI med klikkbare kildelenker (DEC-017). Folketall og
+vekst for tre land er klare i datalaget (DEC-019), men vises ikke ennå.
 
 Planen for POC-en er vedtatt (DEC-016) og ligger i
-[POC-ROADMAP.md](POC-ROADMAP.md). BNP og KPI har klikkbare
-kildelenker (DEC-017). Folketall og vekst for tre land er
-klare i datalaget (DEC-019), men vises ikke ennå. Neste oppgave er menyutkastet
-(#31).
+[POC-ROADMAP.md](POC-ROADMAP.md). Claude Code gjør oppgavene A, B, D, E og F.
+Oppgave G gjenstår etterpå. Skjermbilder av forsiden ligger i
+[review/forside-c](review/forside-c).
 
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
 ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som

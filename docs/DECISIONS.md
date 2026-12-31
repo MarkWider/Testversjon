@@ -385,3 +385,23 @@ Alternatives:
 Consequences:
 `population_total` (SSB) består som egen serie for Norge. Sammenligninger mellom
 land bruker bare Eurostat. Planens eksempel er oppdatert til 2026.
+
+## DEC-020
+
+Decision:
+Forsiden i forslag C er bygget inn i appen med de fire hovedmenyene. Sidene har
+hash-adresser (`#/område/tema`). «Stat og samfunn» får temafargen `#4A6491`
+(foreløpig, kan endres av Human Owner). Claude Code har på Owners oppdrag
+overtatt sak #31 og oppgavene A, B, D, E og F, og merger uten review fra Codex.
+
+Reason:
+Codex har brukt opp kapasiteten. Hash-adresser virker etter omlasting på GitHub
+Pages uten serveroppsett.
+
+Alternatives:
+Vente på Codex; egne filstier med 404-omvei.
+
+Consequences:
+Menyer, forside og oversikter leser fra én liste i `src/services/navigation.ts`.
+Tallene «Illustrasjonstall» fra utkastet er ikke tatt med. Forsiden viser bare
+tall fra kildene. Codex har ikke gjennomgått disse endringene.
