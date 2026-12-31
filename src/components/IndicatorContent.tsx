@@ -223,7 +223,7 @@ function DataTable({ series }: { series: IndicatorSeries }) {
     <details className="data-details">
       <summary>Se verdier i tabell</summary>
       <p>Tabellen inneholder de eksakte verdiene som vises i grafen for valgt periode og land.</p>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label={`Tabell: ${series.title}`} tabIndex={0}>
         <table className={series.regions.length === 1 ? 'single-region-table' : undefined}>
           <caption>{series.title}, {series.unit.code}</caption>
           <thead>

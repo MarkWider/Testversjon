@@ -441,3 +441,20 @@ Vente på Codex; hente alle 18 tall direkte fra SSB ved sidevisning.
 Consequences:
 De 18 tallene må oppdateres manuelt. `pnpm test:live` sier fra når SSB har endret
 et tall for den lagrede perioden, men ikke når en nyere periode finnes.
+
+## DEC-023
+
+Decision:
+GitHub kjører test og bygg på hver PR, og kontrollerer hver mandag om de lagrede
+utdragene stemmer og om SSB har nyere perioder.
+
+Reason:
+Claude Code merger på fullmakt uten uavhengig review, og 18 tall oppdateres for
+hånd.
+
+Alternatives:
+Bare lokale kontroller; hente utdragene direkte fra SSB.
+
+Consequences:
+PR-kontrollen blokkerer ikke merge før Human Owner slår på branch-beskyttelse for
+`main`. En feilet mandagskjøring krever at noen oppdaterer `facts.ts`.
