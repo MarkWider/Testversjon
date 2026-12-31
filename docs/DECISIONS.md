@@ -256,3 +256,21 @@ Consequences:
 Siden er åpent tilgjengelig. Den er fortsatt en teknisk pilot. Basisstien settes
 ved bygging, så lokal utvikling er uendret. Data hentes direkte fra kildene i
 nettleseren.
+
+## DEC-013
+
+Decision:
+Human Owner har valgt forslag C (visuelt datamagasin, utforsket i PR #21) som
+retning for forsiden. Forslag A og B videreføres ikke.
+
+Reason:
+C ga best inntrykk av de tre forslagene.
+
+Alternatives:
+A (redaksjonell introduksjon og fem temakort); B (temakart).
+
+Consequences:
+C bygges i den ordentlige appen, ikke ved å merge utkastet i PR #21. Designpakken
+(DEC-011) går foran der utkastet avviker. Ingen oppdiktede tall publiseres; tema
+uten data merkes «Kommer». A, B og C kan hentes fram fra branchen
+`codex/ux-exploration` så lenge den beholdes.

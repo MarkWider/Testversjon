@@ -2,8 +2,9 @@
 
 ## Current state
 
-Publisering til GitHub Pages (DEC-012) kjører ved merge til `main`. Første
-publisering er ikke bekreftet før adressen er kontrollert.
+Appen er publisert på <https://markwider.github.io/Testversjon/> (DEC-012).
+Human Owner har bekreftet at grafene virker på mobil. Neste produktsteg er
+forsiden i forslag C (DEC-013).
 
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
 ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som
