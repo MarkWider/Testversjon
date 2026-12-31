@@ -65,6 +65,13 @@ export function validateIndicatorSeries(value: unknown): string[] {
     if (typeof source.official !== 'boolean') {
       problems.push('source.official må være en boolean')
     }
+    for (const key of ['fetchedAt', 'updatedAt'] as const) {
+      const date = source[key]
+      if (date !== undefined && (typeof date !== 'string' || Number.isNaN(Date.parse(date)))) {
+        problems.push(`source.${key} må være en gyldig dato når den er satt`)
+      }
+    }
+    if (source.reference !== undefined) problems.push(...referenceProblems(source.reference))
   }
 
   const regionCodes = new Set<string>()
@@ -100,6 +107,25 @@ export function validateIndicatorSeries(value: unknown): string[] {
     })
   }
 
+  return problems
+}
+
+/** Links are shown to readers as-is, so only complete https references pass. */
+function referenceProblems(value: unknown): string[] {
+  if (typeof value !== 'object' || value === null) return ['source.reference må være et objekt']
+  const ref = value as Record<string, unknown>
+  const problems: string[] = []
+  for (const key of ['publisher', 'tableId', 'linkText']) {
+    if (typeof ref[key] !== 'string' || ref[key].length === 0) {
+      problems.push(`source.reference.${key} må være en ikke-tom streng`)
+    }
+  }
+  for (const key of ['tableUrl', 'licenseUrl', 'dataUrl']) {
+    if (key === 'dataUrl' && ref[key] === undefined) continue
+    if (typeof ref[key] !== 'string' || !ref[key].startsWith('https://')) {
+      problems.push(`source.reference.${key} må være en https-lenke`)
+    }
+  }
   return problems
 }
 

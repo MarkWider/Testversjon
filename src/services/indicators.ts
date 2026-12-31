@@ -17,10 +17,11 @@ import type {
   GetIndicatorOptions,
   IndicatorId,
   IndicatorSeries,
+  SourceReference,
 } from '../contracts/indicator'
 import { validateIndicatorSeries } from '../contracts/validate'
-import { worldBankSource } from '../adapters/worldBank'
-import { SSB_INDICATORS, ssbSource } from '../adapters/ssb'
+import { WORLD_BANK_INDICATORS, worldBankReference, worldBankSource } from '../adapters/worldBank'
+import { SSB_INDICATORS, ssbReference, ssbSource } from '../adapters/ssb'
 import type { IndicatorSource } from '../data/source'
 
 export type {
@@ -32,6 +33,8 @@ export type {
   RegionCode,
   RegionMeta,
   SourceMeta,
+  SourceReference,
+  SourceSelection,
 } from '../contracts/indicator'
 
 export type IndicatorErrorCode = 'not_found' | 'source_unavailable' | 'invalid'
@@ -152,6 +155,34 @@ export async function getIndicatorData(
   }
 
   return sortPoints(raw)
+}
+
+/** One indicator and where its numbers come from. */
+export interface IndicatorSourceEntry {
+  indicator: IndicatorId
+  title: string
+  reference: SourceReference
+}
+
+/** Every indicator we publish with its source, without fetching. For «Kilder». */
+export function listIndicatorSources(): IndicatorSourceEntry[] {
+  return [
+    ...Object.entries(WORLD_BANK_INDICATORS).map(([indicator, spec]) => ({
+      indicator,
+      title: spec.title,
+      reference: worldBankReference(spec),
+    })),
+    ...Object.entries(SSB_INDICATORS).map(([indicator, spec]) => ({
+      indicator,
+      title: spec.title,
+      reference: ssbReference(spec),
+    })),
+  ]
+}
+
+/** Links for one indicator without fetching, e.g. when the source is down. */
+export function getSourceReference(id: IndicatorId): SourceReference | undefined {
+  return listIndicatorSources().find((entry) => entry.indicator === id)?.reference
 }
 
 /** Apply the contract's sorting guarantee: period ascending, then regions order. */

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IndicatorSeries } from '../contracts/indicator'
 import { validateIndicatorSeries } from '../contracts/validate'
-import { IndicatorError, getIndicatorData } from './indicators'
+import { IndicatorError, getIndicatorData, getSourceReference } from './indicators'
 import wbFixture from '../adapters/__fixtures__/worldBank.gdpPerCapita.json'
 
 type WbRow = { countryiso3code: string; date: string; value: number | null }
@@ -82,7 +82,10 @@ describe('getIndicatorData("gdp_per_capita") — World Bank source', () => {
       id: 'worldbank',
       label: 'Verdensbanken',
       official: true,
-      fetchedAt: '2026-07-13',
+      updatedAt: '2026-07-13',
+      fetchedAt: expect.any(String),
+      tableName: 'GDP per capita (current US$)',
+      reference: getSourceReference('gdp_per_capita'),
     })
   })
 

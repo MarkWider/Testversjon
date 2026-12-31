@@ -31,6 +31,8 @@ import type {
   IndicatorSeries,
   IndicatorUnit,
   RegionMeta,
+  SourceReference,
+  SourceSelection,
 } from '../contracts/indicator'
 import { validateIndicatorSeries } from '../contracts/validate'
 import { withinPeriodRange, sortPointsByPeriodThenRegion } from '../data/period'
@@ -41,6 +43,7 @@ import { IndicatorError } from '../services/indicators'
 const SSB_API = 'https://data.ssb.no/api/pxwebapi/v2'
 const SOURCE_ID = 'ssb'
 const SOURCE_LABEL = 'Statistisk sentralbyrå'
+const LICENSE_URL = 'https://www.ssb.no/diverse/lisens'
 
 /** SSB dimension ids every table we use has. */
 const DIM_CONTENTS = 'ContentsCode'
@@ -116,6 +119,10 @@ const REGION_ORDER = [NORWAY.code]
 interface SsbCategory {
   /** Category codes in positional order (JSON-stat allows array or code->position). */
   codes: string[]
+  /** The dimension's own name, e.g. "vare- og tjenestegruppe". */
+  label?: string
+  /** Category code -> name, e.g. "00" -> "I alt". */
+  labels: Record<string, unknown>
   /** Extension block of the dimension (refperiod, basePeriod, ...). */
   extension: Record<string, unknown>
 }
@@ -128,6 +135,8 @@ export interface SsbDataset {
   values: Array<number | null>
   /** SSB's own "table last updated" timestamp (ISO 8601), if present. */
   updated?: string
+  /** The table's name in the response, e.g. "14701: Konsumprisindeks, …". */
+  label?: string
 }
 
 export interface SsbDeps {
@@ -163,7 +172,12 @@ function parseCategory(dimId: string, raw: unknown): SsbCategory {
   } else {
     throw invalid(`SSB-dimensjonen «${dimId}» mangler category.index.`)
   }
-  return { codes, extension: isObject(raw.extension) ? raw.extension : {} }
+  return {
+    codes,
+    ...(typeof raw.label === 'string' ? { label: raw.label } : {}),
+    labels: isObject(raw.category.label) ? raw.category.label : {},
+    extension: isObject(raw.extension) ? raw.extension : {},
+  }
 }
 
 /**
@@ -251,6 +265,7 @@ export function parseSsbPayload(payload: unknown): SsbDataset {
     dimensions,
     values,
     ...(updated ? { updated } : {}),
+    ...(typeof payload.label === 'string' ? { label: payload.label } : {}),
   }
 }
 
@@ -310,6 +325,15 @@ export function normalizeSsb(
     return [dim, pos] as const
   })
 
+  // What we selected, in SSB's own words. Read from the response, so it cannot
+  // describe anything but the data we got.
+  const selection: SourceSelection[] = fixed.flatMap(([dim, code]) => {
+    const { label, labels } = dataset.dimensions[dim]
+    const value = Object.hasOwn(labels, code) ? labels[code] : undefined
+    return label && typeof value === 'string' ? [{ label, value }] : []
+  })
+  const tableName = dataset.label?.replace(/^\d+:\s*/, '')
+
   // Guard the hard-coded presentation: fail loudly if SSB changes the base
   // year or the time definition instead of silently mislabelling the series.
   const guard = (key: string, wanted: string, what: string) => {
@@ -357,9 +381,11 @@ export function normalizeSsb(
       id: SOURCE_ID,
       label: `${SOURCE_LABEL}, tabell ${spec.tableId}`,
       official: true,
-      // Actual retrieval time. SSB's own table-update time is on
-      // `SsbDataset.updated` and is documented, not part of the contract.
       fetchedAt,
+      ...(dataset.updated ? { updatedAt: dataset.updated } : {}),
+      ...(tableName ? { tableName } : {}),
+      ...(selection.length > 0 ? { selection } : {}),
+      reference: ssbReference(spec),
     },
     regions: [{ ...NORWAY }],
     points: sortPointsByPeriodThenRegion(points, REGION_ORDER),
@@ -368,20 +394,38 @@ export function normalizeSsb(
 
 // --- fetch orchestration ---------------------------------------------------
 
-/** Build the data URL: one table, one value per non-time dimension, all periods. */
-export function buildSsbUrl(spec: SsbIndicatorSpec): string {
-  const params = new URLSearchParams({
-    lang: 'no',
-    outputFormat: 'json-stat2',
-  })
+/** One table, one value per non-time dimension. Shared by the request and the reader's link. */
+function ssbTableUrl(spec: SsbIndicatorSpec, outputFormat: string, periods: string): string {
+  const params = new URLSearchParams({ lang: 'no', outputFormat })
   params.set(`valuecodes[${DIM_CONTENTS}]`, spec.contentsCode)
   for (const [dim, code] of Object.entries(spec.selection)) {
     params.set(`valuecodes[${dim}]`, code)
   }
-  // All periods; the period window is applied client-side so the request is
-  // identical whatever from/to a caller passes (one cacheable, tiny call).
-  params.set(`valuecodes[${DIM_TIME}]`, '*')
+  params.set(`valuecodes[${DIM_TIME}]`, periods)
   return `${SSB_API}/tables/${spec.tableId}/data?${params.toString()}`
+}
+
+/**
+ * Build the data request. All periods; the period window is applied client-side
+ * so the request is identical whatever from/to a caller passes (one cacheable,
+ * tiny call).
+ */
+export function buildSsbUrl(spec: SsbIndicatorSpec): string {
+  return ssbTableUrl(spec, 'json-stat2', '*')
+}
+
+/** Links back to SSB, from the same table and selection as {@link buildSsbUrl}. */
+export function ssbReference(spec: SsbIndicatorSpec): SourceReference {
+  const periods = spec.firstPeriod ? `from(${spec.firstPeriod})` : '*'
+  return {
+    publisher: SOURCE_LABEL,
+    tableId: spec.tableId,
+    linkText: `SSB, tabell ${spec.tableId}`,
+    tableUrl: `https://www.ssb.no/statbank/table/${spec.tableId}/`,
+    // A readable table with one row per year.
+    dataUrl: `${ssbTableUrl(spec, 'html', periods)}&stub=${DIM_TIME}`,
+    licenseUrl: LICENSE_URL,
+  }
 }
 
 async function defaultFetchJson(url: string): Promise<unknown> {
