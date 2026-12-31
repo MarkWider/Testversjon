@@ -1,23 +1,21 @@
 # Norge i tall - Agent Pilot
 
-En liten React-applikasjon og samarbeids-pilot for AI-basert produktutvikling. Den henter offisiell statistikk fra åpne API-er og viser den som interaktive grafer.
+En nettside som viser utviklingen i Norge med offisiell statistikk, forklaringer og kilder leseren kan sjekke selv. Den er en prøveversjon (POC), bygget av AI-agenter etter en [vedtatt plan](docs/POC-ROADMAP.md).
 
 ## Hva appen viser
 
-| Indikator | Kilde | Geografi | Enhet |
-|---|---|---|---|
-| BNP per innbygger (`gdp_per_capita`) | Verdensbanken (`NY.GDP.PCAP.CD`) | Norge, Sverige, Danmark | Løpende USD |
-| Konsumprisindeks, årsgjennomsnitt (`cpi_annual_total`) | SSB, tabell 14701 | Norge | Indeks (2025=100) |
+Forside, fire områder med 22 temaer, søk og sidene «Om Norge i tall», «Metode» og «Kilder». To temasider har grafer:
 
-Appen har også:
+| Temaside | Indikator | Kilde | Geografi | Enhet |
+|---|---|---|---|---|
+| Befolkning | Folketall | SSB, tabell 05803 | Norge | Personer |
+| Befolkning | Årlig befolkningsvekst (beregnet) | Eurostat `demo_gind` | Norge, Sverige, Danmark | Prosent |
+| Norsk økonomi | BNP per innbygger | Verdensbanken `NY.GDP.PCAP.CD` | Norge, Sverige, Danmark | Løpende USD |
+| Norsk økonomi | Konsumprisindeks, årsgjennomsnitt | SSB, tabell 14701 | Norge | Indeks (2025=100) |
 
-- Økonomi-meny i toppfeltet for å velge indikator
-- lys og mørk modus etter enhetens innstilling
-- valg av periode: 10 år, 25 år eller hele perioden
-- valg av sammenligningsland (BNP)
-- kort tolkning av grafen, datatabell og «Om tallene»
+Klart i datalaget, men ikke vist ennå: helseandel av offentlige utgifter (SSB 14669), klimagassutslipp (SSB 13931) og [18 korte utdrag](docs/sources/short-facts.md). De øvrige 20 temaene er merket «Kommer».
 
-Tallene hentes direkte fra kilden når siden åpnes. Det finnes ingen backend, database eller mellomlagring, så appen trenger nettilgang. Dette er en teknisk pilot, ikke en offentlig lansering.
+Tallene til grafene hentes direkte fra kilden når siden åpnes. Det finnes ingen backend, database eller mellomlagring. Bildene på forsiden er AI-genererte illustrasjoner.
 
 ## Publisert versjon
 
@@ -61,14 +59,15 @@ pnpm build
 
 ```text
 src/
+  pages/       Forside, oversikter, temasider og infosider
+  components/  Meny, søk, graf med kontroller og tekster
+  charts/      ECharts-graf og tallformatering
+  services/    Menyliste, søk, utdrag og getIndicatorData() - frontendens inngang til data
   adapters/    Henter og normaliserer data fra eksterne kilder
   contracts/   Det felles dataformatet
-  services/    getIndicatorData() og menydata - inngangen til datalaget for frontend
   data/        Delte datahjelpere, og eldre eksempeldata som appen ikke bruker
-  charts/      ECharts-graf og tallformatering
-  components/  Innhold, kontroller og tabell
   design/      Fargevariabler og linjestiler
-public/design/ Logo, ikoner og appikoner
+public/        Logo, ikoner og bilder
 docs/          Arkitektur, beslutninger, status og kildenotater
 AGENTS.md      Agentkontrakt og Git-regler
 ```

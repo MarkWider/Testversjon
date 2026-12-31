@@ -3,14 +3,17 @@
 ## Current state
 
 Appen er publisert på <https://markwider.github.io/Testversjon/> (DEC-012) med
-forsiden fra forslag C og de fire hovedmenyene (DEC-013, DEC-014, DEC-020).
-«Norsk økonomi» har BNP og KPI med klikkbare kildelenker (DEC-017). Folketall og
-vekst for tre land er klare i datalaget (DEC-019), men vises ikke ennå.
+forsiden fra forslag C, de fire hovedmenyene, søk og infosider (DEC-020).
+Temasidene «Befolkning» og «Norsk økonomi» har grafer med klikkbare kildelenker.
+Helseandel og utslipp (DEC-021) og 18 korte utdrag (`src/services/facts.ts`) er
+klare, men vises ikke ennå.
 
-Planen for POC-en er vedtatt (DEC-016) og ligger i
-[POC-ROADMAP.md](POC-ROADMAP.md). Claude Code gjør oppgavene A, B, D, E og F.
-Oppgave G gjenstår etterpå. Skjermbilder av forsiden ligger i
-[review/forside-c](review/forside-c).
+Fra POC-planen (DEC-016) er A, B, C, D, E, F og H levert. **Oppgave G gjenstår:**
+vise helseutgifter, utslipp og de 18 utdragene, og fjerne alle «Kommer»-valg.
+Deretter lesertesten (milepæl 5).
+
+A, B, D, E og F er merget av Claude Code på fullmakt fra Human Owner uten
+uavhengig review (DEC-020).
 
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
 ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som
@@ -85,14 +88,10 @@ Verdensbanken. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
 
 ## Next
 
-- Gjennomgå frontendleveransen i issue #16 uavhengig før eventuell merge.
-- Vent på uavhengig review før fremtidige PR-er merges. Automatisk oppstart er
-  ikke etablert; senere automatisering vurderes først ved reelt behov.
-- Velg neste produktoppgave med Human Owner. OECD, resolver og
-  fler-kilde-`source` er senere forslag, ikke igangsatte oppgaver eller
-  vedtatte kontraktendringer.
-- Koordinert opprydding: `src/data/gdpPerCapita.ts` + `gdpPerCapita.test.ts`
-  fjernes av datalag-eier (ikke lenger importert av produksjonskode).
+- Oppgave G i [POC-ROADMAP.md](POC-ROADMAP.md).
+- Uavhengig gjennomgang fra Codex av #37, #38, #40–#46 når det er kapasitet.
+- Human Owner leser tekstene på «Om», «Metode», temasidene og utdragene, og tar
+  stilling til temafargen for «Stat og samfunn».
 
 ## Known issues
 
@@ -114,8 +113,3 @@ Verdensbanken. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
   Claude Code-skyen kreves `NODE_USE_ENV_PROXY=1` for at Node `fetch` skal bruke
   miljøets proxy.
 - Lokal runtime er Node 24.19.0 LTS + pnpm 11.19.0 (via Corepack).
-
-## Recommended model for next task
-
-Codex for oppsett og verifisering av skybasert arbeidsflyt; modellvalg følger
-gjeldende arbeidsmodell og hva som er tilgjengelig på kontoen.

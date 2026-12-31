@@ -43,8 +43,9 @@ Gjelder alle tall i Norge i tall: grafer, nøkkeltall og korte faktasider
 ## Status
 
 BNP og KPI viser klikkbare lenker ved grafen, under «Om tallene» og i
-feilmeldingen når kilden ikke svarer. Siden «Kilder» gjenstår (oppgave A og G i
-[POC-ROADMAP.md](../POC-ROADMAP.md)).
+feilmeldingen når kilden ikke svarer. Siden «Kilder» lister tabellene til alle
+indikatorene. Temasidene per tabell og utdragenes tabeller kommer med oppgave G
+i [POC-ROADMAP.md](../POC-ROADMAP.md).
 
 | Trenger | Bruk |
 |---|---|
@@ -57,5 +58,5 @@ Alle tre ligger i `src/services/indicators.ts`. Lenketeksten er ferdig i
 
 ## Kildenotater
 
-Hver indikator har et notat i denne mappen med tabell, eksakt uttrekk,
+Utdragene har et felles notat: [short-facts.md](short-facts.md). Hver indikator har et notat i denne mappen med tabell, eksakt uttrekk,
 definisjon og forbehold. Mal: [ssb-cpi-annual.md](ssb-cpi-annual.md).
