@@ -5,12 +5,15 @@ import { validateIndicatorSeries } from '../contracts/validate'
 import { getIndicatorData, getSourceReference, listIndicatorSources } from './indicators'
 import cpi from '../adapters/__fixtures__/ssb.cpiAnnualTotal.json'
 import population from '../adapters/__fixtures__/ssb.populationTotal.json'
+import eurostat from '../adapters/__fixtures__/eurostat.population.json'
 import gdp from '../adapters/__fixtures__/worldBank.gdpPerCapita.json'
 
 /** Real responses per indicator, with the table code the RESPONSE reports. */
 const RESPONSES: Record<string, { body: unknown; tableId: string }> = {
   cpi_annual_total: { body: cpi, tableId: cpi.extension.px.tableid },
   population_total: { body: population, tableId: population.extension.px.tableid },
+  population_comparison: { body: eurostat, tableId: eurostat.extension.id.toLowerCase() },
+  population_growth: { body: eurostat, tableId: eurostat.extension.id.toLowerCase() },
   gdp_per_capita: {
     body: gdp,
     tableId: (gdp[1] as Array<{ indicator: { id: string } }>)[0].indicator.id,

@@ -4,7 +4,9 @@
 // It must never need to import ../data/* or ../adapters/* directly.
 //
 // Active sources: `gdp_per_capita` is served by the World Bank adapter
-// (docs/DECISIONS.md DEC-007); `cpi_annual_total` by the SSB adapter (DEC-010).
+// (docs/DECISIONS.md DEC-007); `cpi_annual_total` and `population_total`
+// by the SSB adapter (DEC-010, DEC-015); `population_comparison` and
+// `population_growth` by the Eurostat adapter (DEC-019).
 // `sampleSource` is kept in the codebase for reversibility but is no longer
 // wired in here.
 //
@@ -21,6 +23,7 @@ import type {
 } from '../contracts/indicator'
 import { validateIndicatorSeries } from '../contracts/validate'
 import { WORLD_BANK_INDICATORS, worldBankReference, worldBankSource } from '../adapters/worldBank'
+import { EUROSTAT_INDICATORS, eurostatReference, eurostatSource } from '../adapters/eurostat'
 import { SSB_INDICATORS, ssbReference, ssbSource } from '../adapters/ssb'
 import type { IndicatorSource } from '../data/source'
 
@@ -95,6 +98,7 @@ interface Route {
  */
 function routeFor(id: IndicatorId): Route {
   if (Object.hasOwn(SSB_INDICATORS, id)) return { source: ssbSource }
+  if (Object.hasOwn(EUROSTAT_INDICATORS, id)) return { source: eurostatSource }
   return { source: worldBankSource, defaultWindow: PILOT_PERIOD }
 }
 
@@ -176,6 +180,11 @@ export function listIndicatorSources(): IndicatorSourceEntry[] {
       indicator,
       title: spec.title,
       reference: ssbReference(spec),
+    })),
+    ...Object.entries(EUROSTAT_INDICATORS).map(([indicator, spec]) => ({
+      indicator,
+      title: spec.title,
+      reference: eurostatReference(spec),
     })),
   ]
 }

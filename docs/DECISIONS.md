@@ -365,3 +365,23 @@ Lenker i grensesnittet; flere kilder per serie (DEC-005); et bruddfelt på forh�
 Consequences:
 Bare tillegg i kontrakten. Grensesnittet leser «Oppdatert» fra `updatedAt`. Et
 bruddfelt foreslås når en kilde faktisk oppgir brudd.
+
+## DEC-019
+
+Decision:
+Folketall for Norge, Sverige og Danmark hentes fra Eurostat `demo_gind` som
+`population_comparison`. `population_growth` beregnes av oss fra samme tall.
+`IndicatorSeries` får det valgfrie feltet `calculation` med formelen.
+
+Reason:
+`demo_gind` har samme folketall som `demo_pjan` for 1960–2025, og i tillegg 2026.
+Leseren skal kunne se når et tall er beregnet av oss (DEC-017), og helseandelen i
+oppgave E trenger det samme.
+
+Alternatives:
+`demo_pjan`, som planen nevnte; Eurostats egen vekstrate `GROWRT`, som er per
+1 000 av gjennomsnittlig folketall.
+
+Consequences:
+`population_total` (SSB) består som egen serie for Norge. Sammenligninger mellom
+land bruker bare Eurostat. Planens eksempel er oppdatert til 2026.

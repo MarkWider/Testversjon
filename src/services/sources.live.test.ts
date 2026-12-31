@@ -23,6 +23,12 @@ describe('source links live', () => {
     expect(shown).toEqual(series.points.map((p) => [p.period, p.value]))
   })
 
+  it('Eurostat: table and terms open', async () => {
+    const { reference } = listIndicatorSources().find((s) => s.indicator === 'population_growth')!
+    const answers = await Promise.all([fetch(reference.tableUrl), fetch(reference.licenseUrl)])
+    expect(answers.map((r) => r.status)).toEqual([200, 200])
+  })
+
   it('gdp_per_capita: the World Bank API reports the series we link to', async () => {
     const { source } = await getIndicatorData('gdp_per_capita')
     expect(source.tableName).toBe('GDP per capita (current US$)')

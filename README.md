@@ -49,7 +49,7 @@ pnpm test
 pnpm build
 ```
 
-`pnpm test` bruker lagrede eksempelsvar og trenger ikke nett. `pnpm test:live` kontrollerer SSB-adapteren mot SSBs faktiske API.
+`pnpm test` bruker lagrede eksempelsvar og trenger ikke nett. `pnpm test:live` kontrollerer tall og kildelenker mot SSB, Verdensbanken og Eurostat.
 
 ## Stack
 

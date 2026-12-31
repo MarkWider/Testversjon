@@ -8,7 +8,9 @@ forsiden i forslag C (DEC-013).
 
 Planen for POC-en er vedtatt (DEC-016) og ligger i
 [POC-ROADMAP.md](POC-ROADMAP.md). BNP og KPI har klikkbare
-kildelenker (DEC-017). Neste oppgave er menyutkastet (#31).
+kildelenker (DEC-017). Folketall og vekst for tre land er
+klare i datalaget (DEC-019), men vises ikke ennå. Neste oppgave er menyutkastet
+(#31).
 
 Pilotens visuelle profil følger [designpakken](design/DESIGN.md) for logo,
 ikoner, farger og figurer (DEC-011). De samme ressursene brukes i appen og som
@@ -86,7 +88,7 @@ Verdensbanken. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
 - Gjennomgå frontendleveransen i issue #16 uavhengig før eventuell merge.
 - Vent på uavhengig review før fremtidige PR-er merges. Automatisk oppstart er
   ikke etablert; senere automatisering vurderes først ved reelt behov.
-- Velg neste produktoppgave med Human Owner. Eurostat, OECD, resolver og
+- Velg neste produktoppgave med Human Owner. OECD, resolver og
   fler-kilde-`source` er senere forslag, ikke igangsatte oppgaver eller
   vedtatte kontraktendringer.
 - Koordinert opprydding: `src/data/gdpPerCapita.ts` + `gdpPerCapita.test.ts`
@@ -108,7 +110,7 @@ Verdensbanken. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
 - `src/data/sampleSource.ts` slår opp id med `SERIES_BY_ID[id]` (arvede navn som
   `toString` er ikke avvist). Kilden er ikke koblet inn i tjenesten, så ingen
   effekt i dag; ikke endret her (utenfor avtalt scope).
-- `pnpm test:live` (nettverk mot SSB) er ikke del av `pnpm test`. I
+- `pnpm test:live` (nettverk mot kildene) er ikke del av `pnpm test`. I
   Claude Code-skyen kreves `NODE_USE_ENV_PROXY=1` for at Node `fetch` skal bruke
   miljøets proxy.
 - Lokal runtime er Node 24.19.0 LTS + pnpm 11.19.0 (via Corepack).
