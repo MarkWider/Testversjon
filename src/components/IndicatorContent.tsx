@@ -1,8 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
-import IndicatorChart from '../charts/IndicatorChart'
 import { formatValue } from '../charts/formatValue'
 import { describeIndicator, findingsFor, latestSummary, toLastCommonPeriod, type Findings as FindingsText } from './findings'
+
+// The chart library is by far the largest part of the app, so it is only
+// downloaded when a chart is shown.
+const IndicatorChart = lazy(() => import('../charts/IndicatorChart'))
 
 export type IndicatorContentState =
   | { status: 'loading' }
@@ -354,7 +357,9 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
           Linjegraf med {series.title} for valgt periode og land. Eksakte verdier finnes i tabellen under grafen.
           {latestPeriod && ` Korallprikken markerer siste periode med tall i utvalget, ${latestPeriod}.`}
         </p>
-        <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" />
+        <Suspense fallback={<div className="chart" role="status">Laster grafen …</div>}>
+          <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" />
+        </Suspense>
         <ChartSource series={series} />
         <DataTable series={visibleSeries} />
       </section>
