@@ -64,7 +64,8 @@ export default function TopicPage({ area, topic, params }: { area: Area; topic: 
         <h2 className="question">{selected?.question ?? fact?.question}</h2>
         <p className="intro">{selected?.intro ?? topic.covers}</p>
       </section>
-      {selected ? <IndicatorPanel key={selected.indicator} indicator={selected.indicator} /> : fact && <FactCard fact={fact} />}
+      {selected && <IndicatorPanel key={selected.indicator} indicator={selected.indicator} />}
+      {fact && <FactCard fact={fact} />}
       {topic.slug === 'befolkning' && <SourceCheck />}
       {topic.slug === 'offentlig-okonomi' && <HealthAmounts />}
       <Related slug={topic.slug} />

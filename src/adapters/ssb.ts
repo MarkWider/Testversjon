@@ -37,6 +37,7 @@ import type {
 import { validateIndicatorSeries } from '../contracts/validate'
 import { withinPeriodRange, sortPointsByPeriodThenRegion } from '../data/period'
 import type { IndicatorSource } from '../data/source'
+import { SSB_TRENDS } from './ssbTrends'
 // Same layering note as eurostat.ts: IndicatorError lives in the service module.
 import { IndicatorError } from '../services/indicators'
 
@@ -49,7 +50,7 @@ const LICENSE_URL = 'https://www.ssb.no/diverse/lisens'
 const DIM_CONTENTS = 'ContentsCode'
 const DIM_TIME = 'Tid'
 
-interface SsbIndicatorSpec {
+export interface SsbIndicatorSpec {
   /** SSB table id, e.g. "14701". */
   tableId: string
   /** Value of the ContentsCode dimension, e.g. "KpiAar" (index level). */
@@ -93,6 +94,7 @@ const EXPENDITURE = {
 
 /** Our IndicatorId -> SSB table/selection + how to present it. */
 export const SSB_INDICATORS: Record<string, SsbIndicatorSpec> = {
+  ...SSB_TRENDS,
   cpi_annual_total: {
     tableId: '14701',
     contentsCode: 'KpiAar',

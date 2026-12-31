@@ -15,8 +15,13 @@ describe('theme page charts', () => {
     }
   })
 
-  it('has no chart for a topic with a short fact, without failing', () => {
-    expect(chartFor('bolig', null)).toBeUndefined()
+  it('gives every topic a Norwegian trend first, and a comparison where Eurostat has one', () => {
+    for (const topic of AREAS.flatMap((area) => area.topics)) {
+      const charts = TOPIC_CHARTS[topic.slug]!
+      const compared = charts.filter((chart) => chart.label.includes('land'))
+      expect(compared.length > 0 || ['demokrati-og-deltakelse', 'befolkning', 'norsk-okonomi'].includes(topic.slug), topic.slug).toBe(true)
+    }
+    expect(chartFor('finnes-ikke', null)).toBeUndefined()
   })
 
   it('compares countries with Eurostat only', () => {

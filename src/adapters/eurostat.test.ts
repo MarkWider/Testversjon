@@ -16,7 +16,8 @@ describe('Eurostat population_comparison', () => {
     const url = new URL(buildEurostatUrl(EUROSTAT_INDICATORS.population_comparison))
     expect(url.pathname).toMatch(/\/demo_gind$/)
     expect(url.searchParams.get('indic_de')).toBe('JAN')
-    expect(url.searchParams.getAll('geo')).toEqual(['NO', 'SE', 'DK'])
+    // No country filter: the reader chooses among all the dataset has.
+    expect(url.searchParams.getAll('geo')).toEqual([])
   })
 
   it('normalises the real response', async () => {

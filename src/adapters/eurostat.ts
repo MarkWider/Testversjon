@@ -42,6 +42,8 @@ interface EurostatIndicatorSpec {
   dataset: string
   /** One value for every dimension except geo and time. */
   selection: Readonly<Record<string, string>>
+  /** A share we compute: 100 × `selection` / the same cells with `total` in `dimension`. */
+  shareOf?: { dimension: string; total: string; calculation: string }
   /** Set when we compute the values ourselves from the published ones. */
   derive?: { compute: (points: IndicatorPoint[]) => IndicatorPoint[]; calculation: string }
   title: string
@@ -70,6 +72,87 @@ const POPULATION = { dataset: 'demo_gind', selection: { freq: 'A', indic_de: 'JA
 
 /** Our IndicatorId -> Eurostat dataset/selection + how to present it. */
 export const EUROSTAT_INDICATORS: Record<string, EurostatIndicatorSpec> = {
+  // One comparison per theme page (DEC-026).
+  land_arbeid_og_privatokonomi: {
+    dataset: 'une_rt_a', selection: { freq: 'A', age: 'Y15-74', unit: 'PC_ACT', sex: 'T' },
+    title: 'Arbeidsledighet', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_bolig: {
+    dataset: 'ilc_lvho02', selection: { freq: 'A', rskpovth: 'TOTAL', hhcomp: 'TOTAL', tenure: 'RENT', unit: 'PC' },
+    title: 'Andel av befolkningen som leier', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_utdanning: {
+    dataset: 'edat_lfse_03', selection: { freq: 'A', sex: 'T', age: 'Y25-64', unit: 'PC', isced11: 'ED5-8' },
+    title: 'Andel med høyere utdanning, 25–64 år', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_helse_og_omsorg: {
+    dataset: 'demo_mlexpec', selection: { freq: 'A', unit: 'YR', sex: 'T', age: 'Y_LT1' },
+    title: 'Forventet levealder ved fødselen', unit: { code: 'år', display: 'number', decimals: 1 },
+  },
+  land_kultur_og_fritid: {
+    dataset: 'cult_emp_sex', selection: { freq: 'A', sex: 'T', unit: 'PC_EMP' },
+    title: 'Sysselsatte i kultur', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_bedrifter_og_naringer: {
+    dataset: 'sts_rb_a', selection: { freq: 'A', indic_bt: 'BKRT', nace_r2: 'B-S_X_O_S94', s_adj: 'NSA', unit: 'I21' },
+    title: 'Konkurser, indeks (2021 = 100)', unit: { code: 'indeks (2021=100)', display: 'number', decimals: 1 },
+  },
+  land_handel_med_utlandet: {
+    dataset: 'nama_10_gdp', selection: { freq: 'A', unit: 'PC_GDP', na_item: 'P6' },
+    title: 'Eksport i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_teknologi_og_innovasjon: {
+    dataset: 'rd_e_gerdtot', selection: { freq: 'A', sectperf: 'TOTAL', unit: 'PC_GDP' },
+    title: 'Forskning og utvikling i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 2 },
+  },
+  land_transport_og_infrastruktur: {
+    dataset: 'road_eqs_carpda', selection: { freq: 'A', unit: 'NR', mot_nrg: 'ELC', leg_form: 'TOTAL' }, shareOf: { dimension: 'mot_nrg', total: 'TOTAL', calculation: '100 × elektriske personbiler / alle personbiler' },
+    title: 'Elbilenes andel av personbilene', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_skatter_og_avgifter: {
+    dataset: 'gov_10a_taxag', selection: { freq: 'A', unit: 'PC_GDP', sector: 'S13_S212', na_item: 'D211' },
+    title: 'Merverdiavgift i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_velferdsordninger: {
+    dataset: 'gov_10a_exp', selection: { freq: 'A', unit: 'PC_GDP', sector: 'S13', cofog99: 'GF10', na_item: 'TE' },
+    title: 'Sosial beskyttelse i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_kommuner_og_tjenester: {
+    dataset: 'gov_10a_exp', selection: { freq: 'A', unit: 'PC_GDP', sector: 'S1313', cofog99: 'TOTAL', na_item: 'TE' },
+    title: 'Kommunesektorens utgifter i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_offentlig_okonomi: {
+    dataset: 'gov_10a_exp', selection: { freq: 'A', unit: 'PC_TOT', sector: 'S13', cofog99: 'GF07', na_item: 'TE' },
+    title: 'Helsens andel av offentlige utgifter', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_trygghet_og_beredskap: {
+    dataset: 'crim_off_cat', selection: { freq: 'A', iccs: 'ICCS0101', unit: 'P_HTHAB' },
+    title: 'Forsettlige drap per 100 000 innbyggere', unit: { code: 'per 100 000', display: 'number', decimals: 2 },
+  },
+  land_energi_og_kraft: {
+    dataset: 'nrg_ind_ren', selection: { freq: 'A', nrg_bal: 'REN_ELC', unit: 'PC' },
+    title: 'Fornybar andel av strømforbruket', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_olje_og_gass: {
+    dataset: 'nrg_bal_c', selection: { freq: 'A', nrg_bal: 'PPRD', siec: 'G3000', unit: 'GWH' },
+    title: 'Produksjon av naturgass', unit: { code: 'GWh', display: 'number', decimals: 0 },
+  },
+  land_natur_og_arealbruk: {
+    dataset: 'env_bio4', selection: { freq: 'A', areaprot: 'TPA', unit: 'PC' },
+    title: 'Vernet andel av landarealet', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_klima_og_utslipp: {
+    dataset: 'sdg_13_10', selection: { freq: 'A', src_crf: 'TOTXMEMO', unit: 'T_HAB' },
+    title: 'Klimagassutslipp per innbygger', unit: { code: 'tonn CO2-ekvivalenter', display: 'number', decimals: 1 },
+  },
+  land_ressursbruk_og_avfall: {
+    dataset: 'env_wasmun', selection: { freq: 'A', wst_oper: 'GEN', unit: 'KG_HAB' },
+    title: 'Husholdningsavfall og lignende per innbygger', unit: { code: 'kg per innbygger', display: 'number', decimals: 0 },
+  },
+  land_prisvekst: {
+    dataset: 'prc_hicp_aind', selection: { freq: 'A', unit: 'RCH_A_AVG', coicop: 'CP00' },
+    title: 'Prisvekst, harmonisert indeks (HICP)', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
   // Purchasing power standards remove price level differences between countries,
   // which is what a comparison of levels needs (DEC-024).
   gdp_per_capita: {
@@ -110,13 +193,22 @@ function requireSpec(indicatorId: string): EurostatIndicatorSpec {
   return spec
 }
 
-/** Eurostat uses the same two-letter codes as our contract for these countries. */
-const REGIONS: readonly RegionMeta[] = [
-  { code: 'NO', name: 'Norge' },
-  { code: 'SE', name: 'Sverige' },
-  { code: 'DK', name: 'Danmark' },
+/**
+ * The countries a reader can choose, in display order: Norway, Sweden and
+ * Denmark first, then the EU average, then the rest by Norwegian name. The
+ * key is Eurostat's code; Greece and the United Kingdom have ISO codes with us.
+ */
+const COUNTRIES: ReadonlyArray<readonly [geo: string, code: string, name: string]> = [
+  ['NO', 'NO', 'Norge'], ['SE', 'SE', 'Sverige'], ['DK', 'DK', 'Danmark'], ['EU27_2020', 'EU27_2020', 'EU-snittet'],
+  ['BE', 'BE', 'Belgia'], ['BG', 'BG', 'Bulgaria'], ['EE', 'EE', 'Estland'], ['FI', 'FI', 'Finland'],
+  ['FR', 'FR', 'Frankrike'], ['EL', 'GR', 'Hellas'], ['IE', 'IE', 'Irland'], ['IS', 'IS', 'Island'],
+  ['IT', 'IT', 'Italia'], ['HR', 'HR', 'Kroatia'], ['CY', 'CY', 'Kypros'], ['LV', 'LV', 'Latvia'],
+  ['LT', 'LT', 'Litauen'], ['LU', 'LU', 'Luxembourg'], ['MT', 'MT', 'Malta'], ['NL', 'NL', 'Nederland'],
+  ['PL', 'PL', 'Polen'], ['PT', 'PT', 'Portugal'], ['RO', 'RO', 'Romania'], ['SK', 'SK', 'Slovakia'],
+  ['SI', 'SI', 'Slovenia'], ['ES', 'ES', 'Spania'], ['UK', 'GB', 'Storbritannia'], ['CH', 'CH', 'Sveits'],
+  ['CZ', 'CZ', 'Tsjekkia'], ['DE', 'DE', 'Tyskland'], ['HU', 'HU', 'Ungarn'], ['AT', 'AT', 'Østerrike'],
 ]
-const REGION_ORDER = REGIONS.map((r) => r.code)
+const REGION_ORDER = COUNTRIES.map(([, code]) => code)
 
 /** Links back to Eurostat. It has no readable page for an exact selection. */
 export function eurostatReference(spec: EurostatIndicatorSpec): SourceReference {
@@ -132,7 +224,7 @@ export function eurostatReference(spec: EurostatIndicatorSpec): SourceReference 
 /** All countries and all years; regions and period are applied afterwards. */
 export function buildEurostatUrl(spec: EurostatIndicatorSpec): string {
   const params = new URLSearchParams({ format: 'JSON', lang: 'EN', ...spec.selection })
-  for (const code of REGION_ORDER) params.append(DIM_GEO, code)
+  if (spec.shareOf) params.append(spec.shareOf.dimension, spec.shareOf.total)
   return `${EUROSTAT_API}/${spec.dataset}?${params.toString()}`
 }
 
@@ -244,19 +336,42 @@ export function normalizeEurostat(
 
   const geo = dims.get(DIM_GEO)!.codes
   const time = dims.get(DIM_TIME)!.codes
-  const regions = REGIONS.filter((r) => geo.includes(r.code)).map((r) => ({ ...r }))
 
-  const published: IndicatorPoint[] = regions.flatMap((region) =>
+  // For a share: how far from a cell its total is.
+  let totalOffset: number | undefined
+  if (spec.shareOf) {
+    const { dimension: dim, total } = spec.shareOf
+    const codes = dims.get(dim)!.codes
+    if (!codes.includes(total)) throw invalid(`Eurostat-datasettet har ikke «${total}» i dimensjonen «${dim}».`)
+    totalOffset = (codes.indexOf(total) - codes.indexOf(spec.selection[dim])) * strides.get(dim)!
+  }
+  const countries = COUNTRIES.filter(([code]) => geo.includes(code))
+
+  const all: IndicatorPoint[] = countries.flatMap(([geoCode, code, name]) =>
     time.map((period, timePos) => {
       if (!/^\d{4}$/.test(period)) throw invalid(`Eurostat-perioden «${period}» er ikke et årstall.`)
-      const cell = base + geo.indexOf(region.code) * strides.get(DIM_GEO)! + timePos * strides.get(DIM_TIME)!
-      const value = values[cell] ?? null
-      if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
-        throw invalid(`Eurostat-verdien for ${region.code} ${period} er ikke et tall.`)
+      const cell = base + geo.indexOf(geoCode) * strides.get(DIM_GEO)! + timePos * strides.get(DIM_TIME)!
+      const read = (at: number) => {
+        const found = values[at] ?? null
+        if (found !== null && (typeof found !== 'number' || !Number.isFinite(found))) {
+          throw invalid(`Eurostat-verdien for ${name} ${period} er ikke et tall.`)
+        }
+        return found
       }
-      return { region: region.code, period, value }
+      let value = read(cell)
+      if (totalOffset !== undefined) {
+        const total = read(cell + totalOffset)
+        // A missing number or a zero total is a gap, never a guess.
+        value = value === null || !total ? null : (100 * value) / total
+      }
+      return { region: code, period, value }
     }),
   )
+  // Only countries that have numbers can be chosen.
+  const regions: RegionMeta[] = countries
+    .filter(([, code]) => all.some((p) => p.region === code && p.value !== null))
+    .map(([, code, name]) => ({ code, name }))
+  const published = all.filter((p) => regions.some((r) => r.code === p.region))
   if (published.every((p) => p.value === null)) {
     throw new IndicatorError('not_found', `Eurostat returnerte ingen observasjoner for «${indicatorId}».`)
   }
@@ -267,6 +382,7 @@ export function normalizeEurostat(
     title: spec.title,
     ...(spec.subtitle ? { subtitle: spec.subtitle } : {}),
     ...(spec.derive ? { calculation: spec.derive.calculation } : {}),
+    ...(spec.shareOf ? { calculation: spec.shareOf.calculation } : {}),
     unit: { ...spec.unit },
     source: {
       id: SOURCE_ID,

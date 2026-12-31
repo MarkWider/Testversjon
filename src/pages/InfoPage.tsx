@@ -10,7 +10,7 @@ function About() {
   return (
     <>
       <p>Norge i tall viser hvordan Norge utvikler seg, med tall du kan sjekke selv. Vi forklarer hva tallene viser, og hva de ikke kan fortelle alene. Siden er partipolitisk uavhengig.</p>
-      <p>Dette er en prøveversjon. Noen temaer har interaktive grafer, resten har én kontrollert opplysning hver.</p>
+      <p>Dette er en prøveversjon. Temasidene viser utviklingen i Norge med tall fra SSB, og sammenligner med andre land med tall fra Eurostat.</p>
       <p>Bildene på forsiden er AI-genererte illustrasjoner. De dokumenterer ikke bestemte steder eller personer.</p>
     </>
   )
@@ -19,7 +19,7 @@ function About() {
 function Method() {
   return (
     <>
-      <p>Tallene i grafene hentes direkte fra utgiveren når du åpner siden. Vi lagrer ikke egne kopier av tidsseriene. De korte opplysningene på temasider uten graf er lagret hos oss, med datoen vi kontrollerte dem, og oppdateres ikke automatisk.</p>
+      <p>Tallene i grafene hentes direkte fra utgiveren når du åpner siden. Vi lagrer ikke egne kopier av tidsseriene. De korte opplysningene under grafene er lagret hos oss, med datoen vi kontrollerte dem, og oppdateres ikke automatisk.</p>
       <p>«Oppdatert» er datoen utgiveren sist endret tabellen. «Hentet» vises når utgiveren ikke oppgir en slik dato.</p>
       <p>Når vi regner selv, står det ved tallet. Prisvekst og befolkningsvekst beregnes som 100 × (verdi i år / verdi året før − 1). Mangler et år, lar vi det stå tomt.</p>
       <p>Hver tidsserie har én kilde. Land sammenlignes bare når kilde, definisjon, enhet og periode er like.</p>

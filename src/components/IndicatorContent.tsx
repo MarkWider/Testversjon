@@ -1,3 +1,6 @@
+import { MAX_COMPARED } from '../charts/lineStyles'
+import ChartLegend from './ChartLegend'
+import CountryPicker from './CountryPicker'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
 import { formatValue } from '../charts/formatValue'
@@ -46,7 +49,10 @@ function periodSpan(series: IndicatorSeries) {
 
 export function selectRecentPeriods(points: IndicatorSeries['points'], selection: PeriodSelection) {
   const periods = [...new Set(points.filter((point) => point.value !== null).map((point) => point.period))].sort()
-  return selection === 'all' ? periods : periods.slice(-selection)
+  if (selection === 'all' || periods.length === 0) return periods
+  // «10 år» means ten calendar years, also for series with gaps between them.
+  const first = Number(periods[periods.length - 1].slice(0, 4)) - selection + 1
+  return periods.filter((period) => Number(period.slice(0, 4)) >= first)
 }
 
 export function filterSeries(series: IndicatorSeries, selection: PeriodSelection, visibleCodes: ReadonlySet<RegionCode>): IndicatorSeries {
@@ -295,9 +301,14 @@ function ChartSource({ series }: { series: IndicatorSeries }) {
   )
 }
 
+/** Norway, Sweden and Denmark from the start; the rest are there to be chosen. */
+export function initialCountries(series: IndicatorSeries): Set<RegionCode> {
+  return new Set(series.regions.map((region) => region.code).filter((code) => ['NO', 'SE', 'DK'].includes(code)))
+}
+
 function SuccessContent({ series }: { series: IndicatorSeries }) {
   const [periodSelection, setPeriodSelection] = useState<PeriodSelection>(25)
-  const [visibleCodes, setVisibleCodes] = useState<Set<RegionCode>>(() => new Set(series.regions.map((region) => region.code)))
+  const [visibleCodes, setVisibleCodes] = useState<Set<RegionCode>>(() => initialCountries(series))
   const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
@@ -319,7 +330,7 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
     setVisibleCodes((current) => {
       const next = new Set(current)
       if (next.has(code)) next.delete(code)
-      else next.add(code)
+      else if (next.size <= MAX_COMPARED) next.add(code)
       return next
     })
   }
@@ -344,23 +355,17 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
               ))}
             </div>
           </fieldset>
-          {series.regions.some((region) => region.code !== 'NO') && <fieldset>
-            <legend>Sammenlign med</legend>
-            <div className="control-group">
-              {series.regions.filter((region) => region.code !== 'NO').map((region) => (
-                <button aria-pressed={visibleCodes.has(region.code)} className={visibleCodes.has(region.code) ? 'is-active' : ''} key={region.code} onClick={() => toggleRegion(region.code)} type="button">{visibleCodes.has(region.code) ? 'Viser ' : 'Vis '}{region.name}</button>
-              ))}
-            </div>
-          </fieldset>}
+          {series.regions.some((region) => region.code !== 'NO') && <CountryPicker regions={series.regions} selected={visibleCodes} onToggle={toggleRegion} />}
         </div>
         <p id="chart-data-description" className="visually-hidden">
           Linjegraf med {series.title} for valgt periode og land. Eksakte verdier finnes i tabellen under grafen.
           {latestPeriod && ` Korallprikken markerer siste periode med tall i utvalget, ${latestPeriod}.`}
         </p>
+        <ChartLegend regions={visibleSeries.regions} />
         <Suspense fallback={<div className="chart" role="status">Laster grafen …</div>}>
           <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" />
         </Suspense>
-        <ChartSource series={series} />
+        <ChartSource series={{ ...series, points: series.points.filter((point) => visibleCodes.has(point.region)) }} />
         <DataTable series={visibleSeries} />
       </section>
       {series.indicator === 'gdp_per_capita'

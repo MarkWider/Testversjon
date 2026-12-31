@@ -4,8 +4,9 @@
 
 Appen er publisert på <https://markwider.github.io/Testversjon/> (DEC-012) med
 forsiden fra forslag C, de fire hovedmenyene, søk og infosider (DEC-020).
-Alle 22 temasider kan åpnes. Befolkning, Norsk økonomi, Offentlig økonomi og
-Klima og utslipp har grafer; de 18 andre viser én kontrollert opplysning (DEC-022).
+Alle 22 temasider har grafer: utviklingen i Norge fra SSB og sammenligning med
+valgbare land fra Eurostat (DEC-026). «Demokrati og deltakelse» mangler
+sammenligning.
 
 Oppgave A–H i POC-planen (DEC-016) er levert. Etter planen er disse lagt til:
 [lesertest](LESERTEST.md), ukentlig ferskhetskontroll av de korte utdragene,

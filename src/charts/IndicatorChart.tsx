@@ -6,6 +6,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { IndicatorSeries } from '../contracts/indicator'
 import { formatCompactValue, formatValue } from './formatValue'
+import { lineStyles } from './lineStyles'
 
 echarts.use([GridComponent, LegendComponent, MarkPointComponent, TooltipComponent, LineChart, CanvasRenderer])
 
@@ -35,6 +36,7 @@ type ChartOptions = {
 
 export function buildIndicatorChartOption(series: IndicatorSeries, options: ChartOptions = {}): EChartsCoreOption {
   const colors = options.colors ?? lightColors
+  const styles = lineStyles(series.regions.map((region) => region.code))
   const periods = [...new Set(series.points.map((point) => point.period))]
   const values = new Map(series.points.map((point) => [`${point.region}:${point.period}`, point.value]))
 
@@ -58,17 +60,9 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
         ].join('<br/>')
       },
     },
-    legend: {
-      // A key only. Countries are chosen with the buttons, which also control the table.
-      selectedMode: false,
-      top: 2,
-      right: 0,
-      itemWidth: 38,
-      itemHeight: 6,
-      itemGap: 8,
-      textStyle: { color: colors.muted, fontFamily: 'Inter, sans-serif', fontSize: 12 },
-    },
-    grid: { top: 56, right: 30, bottom: 34, left: 70 },
+    // The key is drawn in HTML (ChartLegend).
+    legend: { show: false, selectedMode: false },
+    grid: { top: 16, right: 30, bottom: 34, left: 70 },
     xAxis: {
       type: 'category',
       boundaryGap: false,
@@ -90,6 +84,7 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
       },
     },
     series: series.regions.map((region, index) => {
+      const style = styles.get(region.code)!
       const data = periods.map((period) => values.get(`${region.code}:${period}`) ?? null)
       const latestValue = options.latestPeriod ? values.get(`${region.code}:${options.latestPeriod}`) : null
       return {
@@ -98,10 +93,12 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
         data,
         symbol: 'none',
         lineStyle: {
-          width: region.code === 'NO' ? 3.5 : 2,
-          type: region.code === 'NO' ? 'solid' : region.code === 'SE' ? 'dashed' : 'dotted',
+          width: style.width,
+          type: style.dash === 'solid' ? 'solid' : region.code === 'SE' ? 'dashed' : region.code === 'DK' ? 'dotted' : [...style.dash],
+          color: style.muted ? colors.muted : colors.text,
         },
-        emphasis: { focus: 'series', lineStyle: { width: region.code === 'NO' ? 4 : 3 } },
+        itemStyle: { color: style.muted ? colors.muted : colors.text },
+        emphasis: { focus: 'series', lineStyle: { width: style.width + 0.5 } },
         markPoint: options.latestPeriod && latestValue !== null && latestValue !== undefined
           ? {
             symbol: 'circle',

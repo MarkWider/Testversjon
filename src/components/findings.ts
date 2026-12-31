@@ -1,6 +1,7 @@
 // Indicator-specific wording and the facts we derive for the reader. All
 // sentences follow the period and countries shown in the chart.
 import { formatValue } from '../charts/formatValue'
+import { INDICATOR_TEXTS } from './indicatorTexts'
 import type { IndicatorSeries, RegionCode } from '../contracts/indicator'
 
 export interface Findings {
@@ -55,7 +56,7 @@ const DEFINITIONS: Record<string, { definition: string; caveat: string }> = {
 }
 
 export function describeIndicator(series: IndicatorSeries) {
-  return DEFINITIONS[series.indicator] ?? { definition: series.title, caveat: 'Se utgiverens tabell for definisjoner og forbehold.' }
+  return DEFINITIONS[series.indicator] ?? INDICATOR_TEXTS[series.indicator] ?? { definition: series.title, caveat: 'Se utgiverens tabell for definisjoner og forbehold.' }
 }
 
 export function periodLabel(series: IndicatorSeries, period: string) {
@@ -79,9 +80,9 @@ export function latestSummary(series: IndicatorSeries): LatestSummary | undefine
   const previous = String(Number(latest.period) - 1)
   const change = changeFromYearBefore(series, latest.period)
   let changeText: string | undefined
-  if (series.unit.display === 'percent' || series.indicator === 'gdp_per_capita') {
-    // A percent of a percent means nothing, and PPS is not meant for measuring
-    // growth; say what the year before was.
+  if (series.unit.display === 'percent' || series.indicator === 'gdp_per_capita' || series.unit.code === 'år' || series.unit.code.startsWith('indeks')) {
+    // A percent of a percent, of an age or of an index means little, and PPS is
+    // not meant for measuring growth; say what the year before was.
     const before = values.find((point) => point.period === previous)
     changeText = before ? `Året før: ${formatValue(before.value, series.unit)}` : undefined
   } else if (change !== undefined) {
@@ -227,6 +228,55 @@ export function findingsFor(visible: IndicatorSeries, full: IndicatorSeries): Fi
     case 'population_growth': return growthFindings(visible, full)
     case 'health_expenditure_share': return healthFindings(visible)
     case 'greenhouse_gas_emissions': return emissionFindings(visible, full)
-    default: return cpiFindings(visible)
+    case 'cpi_annual_total': return cpiFindings(visible)
+    default: return visible.indicator.startsWith('land_') ? compareFindings(visible) : trendFindings(visible)
+  }
+}
+
+/** One Norwegian series: where it started, where it is, and the extremes. */
+export function trendFindings(series: IndicatorSeries): Findings {
+  const values = observed(series)
+  const first = values[0]
+  const last = values.at(-1)
+  if (!first || !last) return { heading: 'Ingen tall i utvalget', lead: 'Prøv en annen periode.', notes: [] }
+  const show = (value: number) => formatValue(value, series.unit)
+  const highest = values.reduce((best, point) => (point.value > best.value ? point : best))
+  const lowest = values.reduce((best, point) => (point.value < best.value ? point : best))
+  const direction = last.value > first.value ? 'Høyere' : last.value < first.value ? 'Lavere' : 'Samme nivå'
+  return {
+    heading: first === last ? `${series.title} i ${last.period}` : `${direction} i ${last.period} enn i ${first.period}`,
+    lead: first === last
+      ? `Tallet var ${show(last.value)}.`
+      : `${series.title} gikk fra ${show(first.value)} i ${first.period} til ${show(last.value)} i ${last.period}. Enhet: ${series.unit.code}.`,
+    notes: values.length > 2 ? [`Høyest i utvalget: ${show(highest.value)} i ${highest.period}. Lavest: ${show(lowest.value)} i ${lowest.period}.`] : [],
+  }
+}
+
+/** Norway against the chosen countries, in the latest year they all have. */
+export function compareFindings(series: IndicatorSeries): Findings {
+  const notes = ['Sammenligningen bruker siste år der alle viste land har tall.']
+  const year = observed(series).map((point) => point.period)
+    .filter((period) => series.regions.every((region) => observed(series, region.code).some((point) => point.period === period)))
+    .at(-1)
+  if (!year) return { heading: 'Ingen felles år i utvalget', lead: 'Prøv en annen periode eller andre land.', notes }
+  const ranked = series.regions
+    .map((region) => ({ code: region.code, name: region.name, value: observed(series, region.code).find((point) => point.period === year)!.value }))
+    .sort((a, b) => b.value - a.value)
+  const norway = ranked.find((item) => item.code === 'NO')!
+  // The EU average is a yardstick, not a country to be ranked among.
+  const average = ranked.find((item) => item.code === 'EU27_2020')
+  const countries = ranked.filter((item) => item !== average)
+  if (average) {
+    const side = norway.value > average.value ? 'over' : norway.value < average.value ? 'under' : 'likt med'
+    notes.unshift(`Norge lå ${side} EU-snittet, som var ${formatValue(average.value, series.unit)}.`)
+  }
+  if (ranked.length < 2) return { heading: `Norge i ${year}`, lead: `Tallet var ${formatValue(norway.value, series.unit)}. Velg et land for å sammenligne.`, notes }
+  const higher = countries.filter((item) => item.value > norway.value).length
+  const equal = countries.some((item) => item.code !== 'NO' && item.value === norway.value)
+  const place = higher === 0 ? (equal ? 'delt høyest' : 'høyest') : higher === countries.length - 1 && !equal ? 'lavest' : `nummer ${higher + 1} av ${countries.length}, regnet fra høyest,`
+  return {
+    heading: countries.length < 2 ? `Norge og EU-snittet i ${year}` : `Norge lå ${place} i ${year}`,
+    lead: `${listFormat.format(ranked.map((item) => `${item.name} ${formatValue(item.value, series.unit)}`))}. Enhet: ${series.unit.code}.`,
+    notes,
   }
 }

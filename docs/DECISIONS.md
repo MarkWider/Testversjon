@@ -494,3 +494,23 @@ Consequences:
 Færre feil fanges. Gjennomgangen i issue #54 fant fem feil forfatteren ikke
 hadde sett. Egen gjennomgang skal ikke kalles uavhengig review. Vurderes på nytt
 før en offentlig lansering.
+
+## DEC-026
+
+Decision:
+Temasidene bruker SSB for utviklingen i Norge og Eurostat for sammenligning med
+andre land. Sverige og Danmark vises fra start; andre land velges i en liste
+bygget fra datasettet, inntil fem samtidig. Alle linjer har tekstfargen og
+skilles med mønster og navn (designpakken). DEC-022 gjelder fortsatt for det
+kontrollerte utdraget, som nå står under grafene.
+
+Reason:
+Human Owner vil ha trend og sammenligning på alle temaer, med valg av land.
+
+Alternatives:
+Ubegrenset antall linjer; søylediagram for siste år; farge per land.
+
+Consequences:
+Datasettene i sammenligningene er valgt av Claude Code og bør vurderes av Human
+Owner. Flere måler noe litt annet enn SSB-tallet på samme side. Flere enn fem
+land samtidig krever en annen visning.
