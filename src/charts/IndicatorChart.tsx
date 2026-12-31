@@ -61,9 +61,9 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
     legend: {
       top: 2,
       right: 0,
-      itemWidth: 22,
+      itemWidth: 38,
       itemHeight: 6,
-      itemGap: 16,
+      itemGap: 8,
       textStyle: { color: colors.muted, fontFamily: 'Inter, sans-serif', fontSize: 12 },
     },
     grid: { top: 56, right: 30, bottom: 34, left: 70 },

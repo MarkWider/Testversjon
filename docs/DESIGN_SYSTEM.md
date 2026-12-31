@@ -52,7 +52,7 @@ Temafargene brukes på ikoner og flater, med varmhvite ikoner på mørk bakgrunn
 
 ### Palett for kategorier
 
-| Navn | Kode | Primær bruk |
+| Rolle | Navn | Kode | Primær bruk |
 |---|---|---:|---|
 | Primær mørk | Midnattsblå | `#102A43` | Logo, hovedoverskrifter og viktige datalinjer |
 | Sekundær mørk | Dyp marineblå | `#103B5C` | Navigasjon, grafserier og interaktive elementer |
