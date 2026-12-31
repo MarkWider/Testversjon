@@ -17,6 +17,10 @@ const economy = (indicator: (typeof ECONOMY_MENU.items)[number]['id'], key: stri
 
 /** Keyed by topic slug. Every ready topic has at least one chart. */
 export const TOPIC_CHARTS: Record<string, readonly TopicChart[]> = {
+  befolkning: [
+    { key: 'norge', indicator: 'population_total', label: 'Norge', question: 'Hvor mange bor i Norge?', intro: 'Folketallet 1. januar hvert år, fra Statistisk sentralbyrå.' },
+    { key: 'land', indicator: 'population_growth', label: 'Sammenlign land', question: 'Vokser Norge raskere enn Sverige og Danmark?', intro: 'Årlig vekst i prosent, beregnet av oss fra Eurostats folketall for alle tre land.' },
+  ],
   'norsk-okonomi': [
     economy('gdp_per_capita', 'bnp', 'Hvor mye verdi skaper Norge per innbygger?', 'BNP per innbygger i løpende amerikanske dollar, sammenlignet med Sverige og Danmark. Løpende dollar betyr at både prisvekst og valutakurs påvirker tallene.'),
     economy('cpi_annual_total', 'kpi', 'Hvor mye har prisene steget?', 'Konsumprisindeksen viser prisnivået som årsgjennomsnitt. Nivået og den årlige prisveksten er to forskjellige tall.'),

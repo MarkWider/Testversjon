@@ -32,6 +32,14 @@ const DEFINITIONS: Record<string, { definition: string; caveat: string }> = {
     definition: 'BNP per innbygger i løpende amerikanske dollar.',
     caveat: 'Valutakurser og petroleumsinntekter påvirker sammenligningen. Indikatoren kan ikke alene si noe sikkert om produktivitet eller kjøpekraft.',
   },
+  population_total: {
+    definition: 'Antall bosatte i Norge 1. januar hvert år.',
+    caveat: 'Metoden for å telle har endret seg gjennom en så lang serie. Se SSBs tabell for merknader.',
+  },
+  population_growth: {
+    definition: 'Endring i folketallet fra 1. januar året før til 1. januar i året som vises, i prosent.',
+    caveat: 'Vekst i prosent sier ikke hvorfor folketallet endrer seg. Fødsler, dødsfall og flytting må ses hver for seg.',
+  },
   cpi_annual_total: {
     definition: 'Konsumprisindeksens totalindeks for Norge, som årsgjennomsnitt. Verdiene er indeksnivå, ikke prosentvis prisvekst.',
     caveat: 'Indeksen viser et samlet prisnivå. Ulike husholdninger kan oppleve prisendringer forskjellig.',
@@ -44,6 +52,8 @@ export function describeIndicator(series: IndicatorSeries) {
 
 export function periodLabel(series: IndicatorSeries, period: string) {
   if (series.indicator === 'cpi_annual_total') return `årsgjennomsnitt ${period}`
+  if (series.indicator === 'population_total') return `1. januar ${period}`
+  if (series.indicator === 'population_growth') return `1. januar ${Number(period) - 1} til 1. januar ${period}`
   return period
 }
 
@@ -61,7 +71,11 @@ export function latestSummary(series: IndicatorSeries): LatestSummary | undefine
   const previous = String(Number(latest.period) - 1)
   const change = changeFromYearBefore(series, latest.period)
   let changeText: string | undefined
-  if (change !== undefined) {
+  if (series.unit.display === 'percent') {
+    // A percent of a percent means nothing; say what the year before was.
+    const before = values.find((point) => point.period === previous)
+    changeText = before ? `Året før: ${formatValue(before.value, series.unit)}` : undefined
+  } else if (change !== undefined) {
     changeText = series.indicator === 'cpi_annual_total'
       ? `Prisvekst fra ${previous}: ${percent(change)} (beregnet av oss)`
       : `Endring fra ${previous}: ${change > 0 ? '+' : ''}${percent(change)} (beregnet av oss)`
@@ -93,5 +107,67 @@ export function cpiFindings(series: IndicatorSeries): Findings {
       ? `Fra ${Number(last.period) - 1} til ${last.period} ${latest.change >= 0 ? 'steg' : 'falt'} prisnivået med ${percent(Math.abs(latest.change))}.`
       : `Endringen det siste året kan ikke beregnes, fordi året før ${last.period} mangler.`,
     notes: highest ? [`Den største årsveksten i utvalget var ${percent(highest.change)}, i ${highest.period}.`, ...notes] : notes,
+  }
+}
+
+/** Cut a comparison at the last period where every shown country has a value. */
+export function toLastCommonPeriod(series: IndicatorSeries): IndicatorSeries {
+  const common = observed(series, series.regions[0]?.code).map((point) => point.period)
+    .filter((period) => series.regions.every((region) => observed(series, region.code).some((point) => point.period === period)))
+    .at(-1)
+  return common ? { ...series, points: series.points.filter((point) => point.period <= common) } : series
+}
+
+const whole = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 })
+
+export function populationFindings(series: IndicatorSeries): Findings {
+  const values = observed(series)
+  const first = values[0]
+  const last = values.at(-1)
+  const notes = ['Tallene gjelder antall bosatte 1. januar.']
+  if (!last) return { heading: 'Ingen tall i utvalget', lead: 'Prøv en annen periode.', notes }
+  const heading = `Norge hadde ${whole.format(last.value)} innbyggere 1. januar ${last.period}`
+  const before = values.find((point) => point.period === String(Number(last.period) - 1))
+  const lead = before
+    ? `Det var ${whole.format(Math.abs(last.value - before.value))} ${last.value >= before.value ? 'flere' : 'færre'} enn ett år tidligere.`
+    : 'Året før mangler, så årsendringen kan ikke beregnes.'
+  if (first && first !== last && first.value) {
+    const diff = last.value - first.value
+    notes.unshift(`Fra ${first.period} til ${last.period} ${diff >= 0 ? 'økte' : 'sank'} folketallet med ${whole.format(Math.abs(diff))}, eller ${percent(Math.abs(100 * diff / first.value))}.`)
+  }
+  return { heading, lead, notes }
+}
+
+const listFormat = new Intl.ListFormat('nb-NO', { type: 'conjunction' })
+
+/** `series` must already be cut with toLastCommonPeriod; `full` is the uncut one. */
+export function growthFindings(series: IndicatorSeries, full: IndicatorSeries): Findings {
+  const periods = observed(series).map((point) => point.period)
+  const year = periods.at(-1)
+  const notes = ['Prosent gjør at land av ulik størrelse kan sammenlignes.']
+  if (!year) return { heading: 'Ingen felles år i utvalget', lead: 'Prøv en annen periode eller andre land.', notes }
+  const at = (period: string) => series.regions.flatMap((region) => {
+    const point = observed(series, region.code).find((item) => item.period === period)
+    return point ? [{ name: region.name, value: point.value }] : []
+  })
+  const latest = at(year).sort((a, b) => b.value - a.value)
+  const listed = listFormat.format(latest.map((item) => `${item.name} ${formatValue(item.value, series.unit)}`))
+  const newest = full.points.filter((point) => point.value !== null).reduce((max, point) => (point.period > max ? point.period : max), year)
+  if (newest > year) {
+    const missing = full.regions.filter((region) => !observed(full, region.code).some((point) => point.period === newest))
+    if (missing.length) notes.unshift(`${listFormat.format(missing.map((region) => region.name))} mangler tall for ${newest}, så sammenligningen stopper i ${year}.`)
+  }
+  if (series.regions.length < 2) {
+    return { heading: `Befolkningsveksten i ${latest[0].name}`, lead: `Fra ${Number(year) - 1} til ${year} var veksten ${formatValue(latest[0].value, series.unit)}.`, notes }
+  }
+  const norwayOnTop = periods.filter((period) => {
+    const [top, second] = at(period).sort((a, b) => b.value - a.value)
+    return top.name === 'Norge' && second !== undefined && top.value > second.value
+  }).length
+  notes.unshift(`Norge hadde høyest vekst alene i ${norwayOnTop} av ${periods.length} år i utvalget.`)
+  return {
+    heading: latest[0].value > latest[1].value ? `${latest[0].name} vokste raskest til 1. januar ${year}` : `Delt toppvekst til 1. januar ${year}`,
+    lead: `Fra 1. januar ${Number(year) - 1} til 1. januar ${year}: ${listed}.`,
+    notes,
   }
 }

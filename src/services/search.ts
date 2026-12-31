@@ -11,7 +11,10 @@ export interface SearchEntry {
 }
 
 const NORSK_OKONOMI = '#/okonomi-og-naringsliv/norsk-okonomi'
+const BEFOLKNING = '#/mennesker-og-hverdag/befolkning'
 const INDICATORS: SearchEntry[] = [
+  { label: 'Folketall i Norge', context: 'Indikator i Befolkning', href: `${BEFOLKNING}?graf=norge`, words: 'innbyggere befolkning' },
+  { label: 'Befolkningsvekst i Norge, Sverige og Danmark', context: 'Indikator i Befolkning', href: `${BEFOLKNING}?graf=land`, words: 'folketall sammenligne land' },
   { label: 'BNP per innbygger', context: 'Indikator i Norsk økonomi', href: `${NORSK_OKONOMI}?graf=bnp`, words: 'bruttonasjonalprodukt verdiskaping' },
   { label: 'Konsumprisindeks (KPI)', context: 'Indikator i Norsk økonomi', href: `${NORSK_OKONOMI}?graf=kpi`, words: 'priser prisvekst inflasjon' },
 ]

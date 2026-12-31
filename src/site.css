@@ -133,3 +133,9 @@ main { padding: 0 0 72px; outline: none; }
 .latest p { margin: 0; }
 .latest-label, .latest-change { color: var(--ink-soft); font-size: .95rem; }
 .latest-value { font: 500 clamp(2.4rem, 6vw, 3.6rem)/1.15 var(--skrift-tittel); overflow-wrap: anywhere; }
+
+.source-check { max-width: 760px; padding: 32px 0; border-top: 1px solid var(--line); }
+.source-check h2 { font-size: 2rem; }
+.source-check p { color: var(--ink-soft); line-height: 1.65; }
+.check-table { min-width: 0; }
+@media (max-width: 420px) { .check-table th, .check-table td { padding-inline: 4px; font-size: .8rem; } }

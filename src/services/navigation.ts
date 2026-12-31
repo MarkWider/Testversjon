@@ -39,7 +39,7 @@ export const AREAS: readonly Area[] = [
     image: 'mennesker',
     color: '--tema-folk',
     topics: [
-      topic('befolkning', 'Befolkning', 'Folketall, alder, fødsler, flytting, innvandring og integrering.'),
+      topic('befolkning', 'Befolkning', 'Folketall, alder, fødsler, flytting, innvandring og integrering.', true),
       topic('arbeid-og-privatokonomi', 'Arbeid og privatøkonomi', 'Sysselsetting, ledighet, lønn, kjøpekraft, gjeld, sparing, ulikhet og utenforskap.'),
       topic('bolig', 'Bolig', 'Boligpriser, husleie, bokostnader, eie og leie, boligbygging og boforhold.'),
       topic('utdanning', 'Utdanning', 'Barnehage, skole, videregående, fagutdanning, høyere utdanning og kompetanse.'),
