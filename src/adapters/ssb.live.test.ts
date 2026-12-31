@@ -57,3 +57,32 @@ describe('SSB live — cpi_annual_total', () => {
     }
   })
 })
+
+describe('SSB live — population_total', () => {
+  it('matches recorded values from table 05803 and has no gaps from 1816', async () => {
+    const series = await fetchSsbSeries('population_total')
+    const byYear = new Map(series.points.map((p) => [p.period, p.value]))
+    expect(byYear.get('1952')).toBe(3311446)
+    expect(byYear.get('2000')).toBe(4478497)
+    expect(byYear.get('2026')).toBe(5627400)
+    expect(series.points[0].period).toBe('1816')
+    expect(series.points.every((p) => p.value !== null)).toBe(true)
+  })
+
+  it('agrees with table 06913 from 1971', async () => {
+    const series = await fetchSsbSeries('population_total')
+    const res = await fetch(
+      'https://data.ssb.no/api/pxwebapi/v2/tables/06913/data?lang=no&outputFormat=json-stat2' +
+        '&valuecodes[ContentsCode]=Folkemengde&valuecodes[Region]=0&valuecodes[Tid]=*',
+    )
+    expect(res.ok).toBe(true)
+    const body = (await res.json()) as {
+      value: Array<number | null>
+      dimension: { Tid: { category: { index: Record<string, number> } } }
+    }
+    const index = body.dimension.Tid.category.index
+    for (const point of series.points.filter((p) => p.period >= '1971' && p.period in index)) {
+      expect(point.value, `year ${point.period}`).toBe(body.value[index[point.period]])
+    }
+  })
+})
