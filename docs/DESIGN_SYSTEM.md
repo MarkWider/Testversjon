@@ -269,33 +269,13 @@ at mange KPI-er, filtre, grafer og bokser konkurrerer samtidig.
 
 ### Temastruktur
 
-Temaområdene er nettstedets hovedarkitektur. Foreløpige hovedtemaer:
+Temaområdene er nettstedets hovedarkitektur. Gjeldende hovedmenyer, undertemaer
+og menyoppførsel står i [NAVIGATION.md](NAVIGATION.md) (DEC-014).
 
-- Befolkning
-- Økonomi
-- Offentlige finanser / statsbudsjett
-- Arbeid
-- Utdanning
-- Helse
-- Levekår
-- Kriminalitet og trygghet
-- Klima, energi og natur
-
-Hierarkiet er:
-
-**Tema → undertema → indikator / innsikt**
-
-Eksempel for Økonomi:
-
-- Verdiskaping
-- Produktivitet
-- Inflasjon og kjøpekraft
-- Arbeidsmarked
-- Handel
-- BNP per innbygger
-
-Brukeren skal alltid forstå hvor innholdet hører hjemme og hvordan man finner
-tilbake. Temastrukturen er stabil selv om innholdet presenteres redaksjonelt.
+Hierarkiet er **hovedområde → undertema → indikator / innsikt**, der bare de to
+første er menynivåer. Brukeren skal alltid forstå hvor innholdet hører hjemme og
+hvordan man finner tilbake. Temastrukturen er stabil selv om innholdet
+presenteres redaksjonelt.
 
 ### Temasider: oversikt og historier
 
