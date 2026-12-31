@@ -148,9 +148,13 @@ export function populationFindings(series: IndicatorSeries): Findings {
 
 const listFormat = new Intl.ListFormat('nb-NO', { type: 'conjunction' })
 
-/** `series` must already be cut with toLastCommonPeriod; `full` is the uncut one. */
+/**
+ * Only years where every shown country has a value are used in statements.
+ * `series` should be cut with toLastCommonPeriod; `full` is the uncut one.
+ */
 export function growthFindings(series: IndicatorSeries, full: IndicatorSeries): Findings {
-  const periods = observed(series).map((point) => point.period)
+  const periods = observed(series, series.regions[0]?.code).map((point) => point.period)
+    .filter((period) => series.regions.every((region) => observed(series, region.code).some((point) => point.period === period)))
   const year = periods.at(-1)
   const notes = ['Prosent gjør at land av ulik størrelse kan sammenlignes.']
   if (!year) return { heading: 'Ingen felles år i utvalget', lead: 'Prøv en annen periode eller andre land.', notes }
