@@ -23,6 +23,13 @@ const RESPONSES: Record<string, { body: unknown; tableId: string }> = {
   gdp_per_capita: { body: gdp, tableId: gdp.extension.id.toLowerCase() },
 }
 
+/** One recorded response per trend and comparison (DEC-026). */
+const RECORDED = import.meta.glob('../adapters/__fixtures__/recorded/*.json', { eager: true, import: 'default' })
+for (const [path, body] of Object.entries(RECORDED)) {
+  const extension = (body as { extension: { id?: string; px?: { tableid: string } } }).extension
+  RESPONSES[path.split('/').at(-1)!.replace('.json', '')] = { body, tableId: extension.px?.tableid ?? extension.id!.toLowerCase() }
+}
+
 afterEach(() => vi.unstubAllGlobals())
 
 /** Fetch through the service and record the request URL. */

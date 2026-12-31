@@ -7,7 +7,9 @@ import { getIndicatorData, listIndicatorSources } from './indicators'
 const ssb = listIndicatorSources().filter((s) => s.reference.dataUrl && s.indicator !== 'health_expenditure_share')
 
 describe('source links live', () => {
-  it.each(ssb)('$indicator: links open and show the same numbers', async ({ indicator, reference }) => {
+  it.each(ssb)('$indicator: links open and show the same numbers', { timeout: 120_000 }, async ({ indicator, reference }) => {
+    // SSB allows 40 calls per 60 seconds, and each test makes three.
+    await new Promise((resolve) => setTimeout(resolve, 5000))
     const [table, data, license, series] = await Promise.all([
       fetch(reference.tableUrl),
       fetch(reference.dataUrl!),
@@ -18,7 +20,8 @@ describe('source links live', () => {
 
     const html = new TextDecoder('iso-8859-1').decode(await data.arrayBuffer())
     const rows = [...html.matchAll(/<th scope="row">(\d{4})<\/th>\s*(?:<\/tr>\s*<tr>\s*)?<td>([^<]*)<\/td>/g)]
-    const shown = rows.map(([, year, value]) => [year, Number(value.replace(/\s/g, '').replace(',', '.'))])
+    // SSB writes «..» (or «.», «:») where it has no number; the series has a gap there.
+    const shown = rows.map(([, year, value]) => [year, /\d/.test(value) ? Number(value.replace(/\s|&nbsp;/g, '').replace(',', '.')) : null])
     expect(shown).toEqual(series.points.map((p) => [p.period, p.value]))
   })
 
@@ -48,7 +51,14 @@ describe('source links live', () => {
     const { reference } = series.source
     const answers = await Promise.all([fetch(reference!.tableUrl), fetch(reference!.licenseUrl)])
     expect(answers.map((r) => r.status)).toEqual([200, 200])
-    expect(series.regions.map((r) => r.code)).toEqual(['NO', 'SE', 'DK'])
+    expect(series.regions.map((r) => r.code).slice(0, 3)).toEqual(['NO', 'SE', 'DK'])
     expect(series.points.filter((p) => p.value !== null).length).toBeGreaterThanOrEqual(93)
+  })
+
+  const compared = listIndicatorSources().filter((s) => s.indicator.startsWith('land_'))
+
+  it.each(compared)('$indicator: Eurostat has numbers for Norway', { timeout: 60_000 }, async ({ indicator }) => {
+    const series = await getIndicatorData(indicator)
+    expect(series.points.some((p) => p.region === 'NO' && p.value !== null)).toBe(true)
   })
 })

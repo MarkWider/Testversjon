@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { factReference, FACTS } from './facts'
 import { AREAS } from './navigation'
-import { TOPIC_CHARTS } from './topicCharts'
 
-/** Pages that get charts instead of a short fact (POC roadmap). */
+/** Pages that had charts from the start; the others also show a checked fact. */
 const CHART_PAGES = ['befolkning', 'norsk-okonomi', 'offentlig-okonomi', 'klima-og-utslipp']
 
 describe('short facts', () => {
-  it('covers exactly the 18 topics without a chart', () => {
+  it('covers exactly the 18 other topics', () => {
     const slugs = AREAS.flatMap((area) => area.topics.map((topic) => topic.slug)).filter((slug) => !CHART_PAGES.includes(slug))
     expect(FACTS.map((item) => item.topic).sort()).toEqual(slugs.sort())
     expect(FACTS).toHaveLength(18)
-    expect(Object.keys(TOPIC_CHARTS).every((slug) => CHART_PAGES.includes(slug))).toBe(true)
   })
 
   it.each(FACTS)('$topic states its numbers, period and source', (item) => {

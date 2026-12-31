@@ -18,8 +18,8 @@ describe('Eurostat live — population', () => {
 
   it('has no gaps through 2026 and no status flags such as breaks', async () => {
     const [series, raw] = await Promise.all([
-      fetchEurostatSeries('population_comparison', { to: '2026' }),
-      fetch(buildEurostatUrl(EUROSTAT_INDICATORS.population_comparison)).then((r) => r.json() as Promise<{ status?: unknown }>),
+      fetchEurostatSeries('population_comparison', { to: '2026', regions: ['NO', 'SE', 'DK'] }),
+      fetch(`${buildEurostatUrl(EUROSTAT_INDICATORS.population_comparison)}&geo=NO&geo=SE&geo=DK`).then((r) => r.json() as Promise<{ status?: unknown }>),
     ])
     expect(series.points).toHaveLength(3 * 67)
     expect(series.points.every((p) => p.value !== null)).toBe(true)
@@ -35,7 +35,7 @@ describe('Eurostat live — population', () => {
     }
     const geo = body.dimension.geo.category.index
     const time = body.dimension.time.category.index
-    const series = await fetchEurostatSeries('population_comparison')
+    const series = await fetchEurostatSeries('population_comparison', { regions: ['NO', 'SE', 'DK'] })
     const shared = series.points.filter((p) => p.period in time)
     expect(shared.length).toBeGreaterThanOrEqual(3 * 66)
     for (const p of shared) {
