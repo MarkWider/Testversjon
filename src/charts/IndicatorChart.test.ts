@@ -32,19 +32,27 @@ describe('buildIndicatorChartOption', () => {
     ]))
   })
 
-  it('uses the supplied last observed period for endpoint markers', () => {
+  it('uses coral for observed endpoints and distinguishes series by line style', () => {
     const withTrailingNulls: IndicatorSeries = {
       ...series,
       points: [
-        ...series.points,
+        ...series.points.filter((point) => point.region !== 'SE' || point.period !== '2023'),
         { region: 'NO', period: '2024', value: null },
         { region: 'SE', period: '2024', value: null },
       ],
     }
     const option = buildIndicatorChartOption(withTrailingNulls, { latestPeriod: '2023', reducedMotion: true }) as {
-      series: Array<{ markPoint?: { data: Array<{ coord: [string, number] }> } }>
+      color: string[]
+      series: Array<{ lineStyle: unknown; markPoint?: unknown }>
     }
 
-    expect(option.series[0].markPoint?.data[0].coord).toEqual(['2023', 15])
+    expect(option.color).toEqual(['#112946'])
+    expect(option.series[0].lineStyle).toMatchObject({ type: 'solid' })
+    expect(option.series[0].markPoint).toMatchObject({
+      itemStyle: { color: '#E97057' },
+      data: [{ coord: ['2023', 15] }],
+    })
+    expect(option.series[1].lineStyle).toMatchObject({ type: 'dashed' })
+    expect(option.series[1].markPoint).toBeUndefined()
   })
 })

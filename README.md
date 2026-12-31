@@ -11,6 +11,8 @@ En liten React-applikasjon og samarbeids-pilot for AI-basert produktutvikling. D
 
 Appen har også:
 
+- Økonomi-meny i toppfeltet for å velge indikator
+- lys og mørk modus etter enhetens innstilling
 - valg av periode: 10 år, 25 år eller hele perioden
 - valg av sammenligningsland (BNP)
 - kort tolkning av grafen, datatabell og «Om tallene»
@@ -55,10 +57,12 @@ pnpm build
 src/
   adapters/    Henter og normaliserer data fra eksterne kilder
   contracts/   Det felles dataformatet
-  services/    getIndicatorData() - eneste inngang til data for frontend
+  services/    getIndicatorData() og menydata - inngangen til datalaget for frontend
   data/        Delte datahjelpere og eldre eksempeldata (ikke i bruk i appen)
   charts/      ECharts-graf og tallformatering
   components/  Innhold, kontroller og tabell
+  design/      Fargevariabler og linjestiler
+public/design/ Logo, ikoner og appikoner
 docs/          Arkitektur, beslutninger, status og kildenotater
 AGENTS.md      Agentkontrakt og Git-regler
 ```
@@ -66,3 +70,7 @@ AGENTS.md      Agentkontrakt og Git-regler
 ## Samarbeid
 
 `main` er siste godkjente versjon og endres gjennom reviewet pull request. Codex implementerer på `codex/<task>`, Claude Code på `claude/<task>`, og ChatGPT Work på `work/<task>`. Rene reviews uten filendringer rapporteres i PR-en og trenger ingen egen branch. Se [AGENTS.md](AGENTS.md) og [arbeidsmodellen](docs/WORKING_MODEL.md) for oppgaver og overlevering.
+
+## Design
+
+Logo, ikoner, typografi og figurer følger [designpakken for Norge i tall](docs/design/DESIGN.md). [Designgrunnlaget](docs/DESIGN_SYSTEM.md) forklarer hvordan pakken brukes og lenker til visuelle eksempler, SVG-filer og fargevariabler. Disse filene er prosjektets felles referanse for mennesker og AI-agenter.

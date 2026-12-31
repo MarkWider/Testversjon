@@ -4,6 +4,11 @@ Les `docs/WORKING_MODEL.md` før oppgaver planlegges, fordeles eller eskaleres.
 Dokumentet beskriver samarbeidsformen med Human Owner og gjelder på tvers av
 agenter og modeller.
 
+Ved arbeid med grensesnitt, grafikk eller figurer, les
+[`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) og den autoritative
+[designpakken](docs/design/DESIGN.md). Bruk de versjonerte ressursene og
+fargevariablene som designgrunnlaget lenker til.
+
 ## Roller
 
 - Human Owner: produktretning, prioritering og viktige irreversible valg.
