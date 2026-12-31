@@ -86,6 +86,16 @@ Denne arbeidsformen krever ikke en separat Copilot-agentintegrasjon.
 6. Hovedgrenen oppdateres bare gjennom reviewet PR. En ferdig implementasjon er
    ikke det samme som en godkjent og merget endring.
 
+Når Human Owner har startet review-agenten, kan den samme agenten merge PR-en
+til `main` etter gjennomgangen. Dette gjelder når reviewet er publisert i
+PR-en uten uavklarte blokkerende funn, relevante kontroller er bestått, og
+GitHubs krav til godkjenning og merge er oppfylt. Revieweren kontrollerer at
+PR-ens siste commit er den gjennomgåtte og bruker denne SHA-en ved merge, slik
+at en ny commit ikke merges uten ny vurdering. Agenten rapporterer review og
+merge-resultat i GitHub og til Human Owner. Hvis reviewet avdekker blokkerende
+funn, eller en beslutning eller et GitHub-krav gjenstår, rapporteres dette for
+oppfølging. En merge utløser ikke automatisk neste agent.
+
 Human Owner skal slippe å kopiere oppgavebeskrivelser og resultater mellom
 chatter. Korte oppstartsbeskjeder er foreløpig manuelle. Direkte delegering,
 automatisk oppstart, varsling til Chief of Staff og kontinuerlig oppfølging i
@@ -151,6 +161,8 @@ Eksempel til Claude Code (bytt ut plassholderne):
 > Les AGENTS.md og styringsfilene den viser til i MarkWider/Testversjon.
 > Gjennomgå PR #<nummer> på commit <SHA>, inkludert relevante kommentarer og
 > avhengigheter. Rapporter funn, kontroller og kontrollert commit-SHA i PR-en.
+> Merge til main når reviewet er uten blokkerende funn, nødvendige kontroller
+> er bestått og GitHubs krav er oppfylt. Rapporter resultatet.
 
 Bruk tilsvarende beskjed til Codex når Codex skal gjennomgå Claude Codes arbeid.
 
