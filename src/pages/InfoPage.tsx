@@ -30,7 +30,7 @@ function Method() {
 function Sources() {
   return (
     <>
-      <p>Dette er tabellene vi henter tall fra.</p>
+      <p>Dette er tabellene Norge i tall henter tall fra. Noen av dem har ikke fått sin graf ennå.</p>
       <ul className="source-list">
         {listIndicatorSources().map(({ indicator, title, reference }) => (
           <li key={indicator}>

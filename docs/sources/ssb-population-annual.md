@@ -41,5 +41,4 @@ endres.
 - Lang serie: endringer i grenser og registreringsmetode over 200 år er ikke
   korrigert av oss.
 - «Hele perioden» gir 211 punkter; frontend bør velge et fornuftig standardutsnitt.
-- Frontend har i dag egne tekster bare for BNP og KPI. Indikatoren må få egne
-  tekster før den vises.
+- Vises på temasiden «Befolkning» og på forsiden.

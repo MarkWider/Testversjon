@@ -405,3 +405,21 @@ Consequences:
 Menyer, forside og oversikter leser fra én liste i `src/services/navigation.ts`.
 Tallene «Illustrasjonstall» fra utkastet er ikke tatt med. Forsiden viser bare
 tall fra kildene. Codex har ikke gjennomgått disse endringene.
+
+## DEC-021
+
+Decision:
+Helseandelen og beløpene bak leveres som `health_expenditure`,
+`public_expenditure_total` og `health_expenditure_share` (SSB 14669), utslipp som
+`greenhouse_gas_emissions` (SSB 13931). Andelen beregnes i SSB-adapteren og har
+`calculation`.
+
+Reason:
+Leseren skal se begge beløpene bak andelen (POC-planen, DEC-017).
+
+Alternatives:
+Beregne andelen i frontend; lagre ferdige tall.
+
+Consequences:
+Ingen endring i datakontrakten. Indikatorene står på siden «Kilder», men vises
+ikke i grafer før oppgave G.

@@ -60,6 +60,11 @@ interface SsbIndicatorSpec {
    * exact dimension set the response must have.
    */
   selection: Readonly<Record<string, string>>
+  /**
+   * Set for a share we compute: the dimension codes of the total. The value is
+   * 100 × the number for `selection` / the number with these codes instead.
+   */
+  shareOf?: { codes: Readonly<Record<string, string>>; calculation: string }
   /** Time definition SSB must report, e.g. "Average" or "Stock". */
   measuringType: string
   /** Base period SSB must report (indices only); guards the unit label. */
@@ -74,6 +79,17 @@ interface SsbIndicatorSpec {
   subtitle?: string
   unit: IndicatorUnit
 }
+
+/** General government (C_OFF), total expenditure (E), table 14669. */
+const EXPENDITURE = {
+  tableId: '14669',
+  contentsCode: 'Belop',
+  measuringType: 'Flow',
+  refPeriod: '31.12.',
+  periodPattern: /^\d{4}$/,
+  subtitle: 'Offentlig forvaltning, løpende priser',
+  unit: { code: 'mill. kroner', display: 'number', decimals: 0 },
+} as const
 
 /** Our IndicatorId -> SSB table/selection + how to present it. */
 export const SSB_INDICATORS: Record<string, SsbIndicatorSpec> = {
@@ -99,6 +115,35 @@ export const SSB_INDICATORS: Record<string, SsbIndicatorSpec> = {
     title: 'Folketall',
     subtitle: 'Per 1. januar',
     unit: { code: 'personer', display: 'number', decimals: 0 },
+  },
+  health_expenditure: {
+    ...EXPENDITURE,
+    selection: { Sektor: 'C_OFF', Art: 'E', Formaal: '07' },
+    title: 'Offentlige utgifter til helse',
+  },
+  public_expenditure_total: {
+    ...EXPENDITURE,
+    selection: { Sektor: 'C_OFF', Art: 'E', Formaal: '0' },
+    title: 'Offentlige utgifter til alle formål',
+  },
+  health_expenditure_share: {
+    ...EXPENDITURE,
+    selection: { Sektor: 'C_OFF', Art: 'E', Formaal: '07' },
+    shareOf: { codes: { Formaal: '0' }, calculation: '100 × utgifter til helse / utgifter til alle formål' },
+    title: 'Helsens andel av offentlige utgifter',
+    subtitle: 'Hele offentlig forvaltning',
+    unit: { code: 'prosent', display: 'percent', decimals: 2 },
+  },
+  greenhouse_gas_emissions: {
+    tableId: '13931',
+    contentsCode: 'UtslippCO2ekvival',
+    selection: { UtslpTilLuft: '0', UtslpEnergivare: 'VT0', UtslpKomp: 'A10' },
+    measuringType: 'Flow',
+    refPeriod: 'I løpet av året',
+    periodPattern: /^\d{4}$/,
+    title: 'Norske klimagassutslipp',
+    subtitle: 'Uten utenriks sjøfart og luftfart',
+    unit: { code: '1 000 tonn CO2-ekvivalenter', display: 'number', decimals: 0 },
   },
 }
 
@@ -325,9 +370,19 @@ export function normalizeSsb(
     return [dim, pos] as const
   })
 
+  // The total a share is measured against: the same cells with other codes.
+  const totals = spec.shareOf?.codes
+  const totalPositions = totals && positions.map(([dim, pos]) => {
+    if (!Object.hasOwn(totals, dim)) return [dim, pos] as const
+    const other = dataset.dimensions[dim].codes.indexOf(totals[dim])
+    if (other < 0) throw invalid(`SSB-datasettet har ikke «${totals[dim]}» i dimensjonen «${dim}».`)
+    return [dim, other] as const
+  })
+
   // What we selected, in SSB's own words. Read from the response, so it cannot
   // describe anything but the data we got.
-  const selection: SourceSelection[] = fixed.flatMap(([dim, code]) => {
+  const described = [...fixed, ...Object.entries(totals ?? {})]
+  const selection: SourceSelection[] = described.flatMap(([dim, code]) => {
     const { label, labels } = dataset.dimensions[dim]
     const value = Object.hasOwn(labels, code) ? labels[code] : undefined
     return label && typeof value === 'string' ? [{ label, value }] : []
@@ -358,11 +413,14 @@ export function normalizeSsb(
     if (!spec.periodPattern.test(period)) {
       throw invalid(`SSB-perioden «${period}» er ikke et årstall.`)
     }
-    return {
-      region: NORWAY.code,
-      period,
-      value: dataset.values[base + timePos * stride(DIM_TIME)],
+    const offset = timePos * stride(DIM_TIME)
+    let value = dataset.values[base + offset]
+    if (totalPositions) {
+      const total = dataset.values[totalPositions.reduce((sum, [dim, pos]) => sum + pos * stride(dim), 0) + offset]
+      // A missing number or a zero total is a gap, never a guess.
+      value = value === null || !total ? null : (100 * value) / total
     }
+    return { region: NORWAY.code, period, value }
   })
 
   const { firstPeriod } = spec
@@ -376,6 +434,7 @@ export function normalizeSsb(
     indicator: indicatorId,
     title: spec.title,
     ...(spec.subtitle ? { subtitle: spec.subtitle } : {}),
+    ...(spec.shareOf ? { calculation: spec.shareOf.calculation } : {}),
     unit: { ...spec.unit },
     source: {
       id: SOURCE_ID,
@@ -399,7 +458,8 @@ function ssbTableUrl(spec: SsbIndicatorSpec, outputFormat: string, periods: stri
   const params = new URLSearchParams({ lang: 'no', outputFormat })
   params.set(`valuecodes[${DIM_CONTENTS}]`, spec.contentsCode)
   for (const [dim, code] of Object.entries(spec.selection)) {
-    params.set(`valuecodes[${dim}]`, code)
+    const total = spec.shareOf?.codes[dim]
+    params.set(`valuecodes[${dim}]`, total === undefined ? code : `${code},${total}`)
   }
   params.set(`valuecodes[${DIM_TIME}]`, periods)
   return `${SSB_API}/tables/${spec.tableId}/data?${params.toString()}`
