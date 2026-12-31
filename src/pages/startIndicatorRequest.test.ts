@@ -32,3 +32,17 @@ describe('indicator requests', () => {
     await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(error))
   })
 })
+
+describe('a late failure', () => {
+  it('is ignored after the request was replaced', async () => {
+    let fail!: (error: unknown) => void
+    const request = new Promise<IndicatorSeries>((_, reject) => { fail = reject })
+    const onError = vi.fn()
+    const cancel = startIndicatorRequest('gdp_per_capita', vi.fn(), onError, () => request)
+    cancel()
+    fail(new Error('late'))
+    await request.catch(() => undefined)
+    await Promise.resolve()
+    expect(onError).not.toHaveBeenCalled()
+  })
+})
