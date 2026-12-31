@@ -102,8 +102,8 @@ main { padding: 0 0 72px; outline: none; }
   .menu-areas { flex-direction: column; gap: 0; }
   .menu-areas > li { border-top: 1px solid var(--line); }
   .menu-areas > li > button { display: flex; justify-content: space-between; width: 100%; padding: 12px 4px; border: 0; font-size: 1.05rem; text-align: left; }
-  .menu-areas > li > button::after { content: "+"; font-size: 1.3rem; }
-  .menu-areas > li > button[aria-expanded="true"]::after { content: "−"; }
+  .menu-areas > li > button::after { content: "+"; content: "+" / ""; font-size: 1.3rem; }
+  .menu-areas > li > button[aria-expanded="true"]::after { content: "−"; content: "−" / ""; }
   .menu-panel { position: static; padding: 0 4px 12px 12px; border: 0; background: transparent; box-shadow: none; }
   .menu-tagline { display: none; }
   .menu-topics { grid-template-columns: 1fr; }

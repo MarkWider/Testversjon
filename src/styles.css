@@ -51,7 +51,7 @@ legend { margin-bottom: 10px; color: var(--ink-soft); font-size: 0.84rem; font-w
 .control-group { display: flex; flex-wrap: wrap; gap: 8px; }
 .control-group button, .retry-button { min-height: 44px; border: 1px solid var(--control-border); border-radius: 4px; padding: 9px 13px; color: var(--ink); background: transparent; font: 600 0.82rem/1.2 var(--skrift-tekst); cursor: pointer; }
 .control-group button:hover, .control-group button.is-active, .retry-button { border-color: var(--ink); color: var(--paper); background: var(--ink); }
-.control-group button[aria-pressed='true']::before { content: '✓ '; }
+.control-group button[aria-pressed='true']::before { content: '✓ '; content: '✓ ' / ''; }
 .chart { height: 500px; width: 100%; margin-top: 20px; }
 .data-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 4px 0 16px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
 .source-label { display: inline-flex; align-items: center; gap: 4px; }
