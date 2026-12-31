@@ -1,0 +1,27 @@
+# Weekly: are the stored short facts still right, and is there newer data?
+# A failed run means someone should update src/services/facts.ts.
+name: Kontroller korte utdrag
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lagrede tall stemmer med SSB
+        run: pnpm vitest run --config vitest.live.config.ts src/services/facts.live
+      - name: Ingen nyere perioder
+        run: pnpm check:facts

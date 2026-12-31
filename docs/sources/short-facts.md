@@ -9,6 +9,11 @@ setning og kontrolldato i samme endring, etter [kildestandarden](README.md).
 `pnpm test:live` sammenligner hver verdi med SSB (tar omtrent ett minutt på grunn
 av SSBs kallgrense).
 
+`pnpm check:facts` feiler når SSB har publisert en nyere periode enn den lagrede.
+GitHub kjører begge kontrollene hver mandag
+([`facts.yml`](../../.github/workflows/facts.yml)). En feilet kjøring betyr at et
+utdrag bør oppdateres; GitHub varsler etter kontoens varslingsinnstillinger.
+
 ## Forbehold
 
 Hver opplysning har `explanation` og `caveat` i `facts.ts`, og temasiden viser
