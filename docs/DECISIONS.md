@@ -514,3 +514,21 @@ Consequences:
 Datasettene i sammenligningene er valgt av Claude Code og bør vurderes av Human
 Owner. Flere måler noe litt annet enn SSB-tallet på samme side. Flere enn fem
 land samtidig krever en annen visning.
+
+## DEC-027
+
+Decision:
+Hver graf kan lastes ned som Excel-fil (.xlsx) med arket «Tall» (valgte land og
+periode, år i kolonner fra eldst til nyest, enheten i overskriften) og arket
+«Kilde» (definisjon, forbehold, utvalg, datoer og lenker). Filen lages i
+nettleseren av egen kode (`src/export/`), uten nytt bibliotek.
+
+Reason:
+Human Owner vil at leserne enkelt kan ta ut tallene, med kilden godt beskrevet.
+
+Alternatives:
+CSV (kan ikke ha eget kildeark); et regnearkbibliotek (stort for dette behovet).
+
+Consequences:
+Vi vedlikeholder filformatet selv. Utvalgsnavnene fra Eurostat er på engelsk,
+slik utgiveren skriver dem.

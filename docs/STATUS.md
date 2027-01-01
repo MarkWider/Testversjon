@@ -6,7 +6,7 @@ Appen er publisert på <https://markwider.github.io/Testversjon/> (DEC-012) med
 forsiden fra forslag C, de fire hovedmenyene, søk og infosider (DEC-020).
 Alle 22 temasider har grafer: utviklingen i Norge fra SSB og sammenligning med
 valgbare land fra Eurostat (DEC-026). «Demokrati og deltakelse» mangler
-sammenligning.
+sammenligning. Hver graf kan lastes ned til Excel med et kildeark (DEC-027).
 
 Oppgave A–H i POC-planen (DEC-016) er levert. Etter planen er disse lagt til:
 [lesertest](LESERTEST.md), ukentlig ferskhetskontroll av de korte utdragene,

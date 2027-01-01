@@ -1,6 +1,7 @@
 import { MAX_COMPARED } from '../charts/lineStyles'
 import ChartLegend from './ChartLegend'
 import CountryPicker from './CountryPicker'
+import DownloadButton from './DownloadButton'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
 import { formatValue } from '../charts/formatValue'
@@ -366,6 +367,7 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
           <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" />
         </Suspense>
         <ChartSource series={{ ...series, points: series.points.filter((point) => visibleCodes.has(point.region)) }} />
+        <DownloadButton series={visibleSeries} />
         <DataTable series={visibleSeries} />
       </section>
       {series.indicator === 'gdp_per_capita'
