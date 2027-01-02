@@ -1,7 +1,9 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { IndicatorSeries } from '../contracts/indicator'
 import { dividedBy } from '../adapters/ssb'
-import { ranking, rankingYear } from './Ranking'
+import Ranking, { ranking, rankingYear } from './Ranking'
 
 const series = (points: Array<[string, string, number | null]>): IndicatorSeries => ({
   indicator: 'x', title: 'x', unit: { code: 'x', display: 'number' }, source: { id: 'ssb', label: 'x', official: true },
@@ -29,5 +31,15 @@ describe('a series set against another', () => {
     const result = dividedBy(amount, other, { ...per, baseYear: '2015' })
     expect(result.points.map((p) => p.value && Math.round(p.value))).toEqual([100, 150, null])
     expect(result.source.selection).toEqual([{ label: 'Delt på', value: 'd' }])
+  })
+})
+
+describe('the one ranking on a page', () => {
+  const data = series([['NO', '2025', 2], ['SE', '2025', 3], ['DE', '2025', 1]])
+  it('shows the chosen countries and offers the rest', () => {
+    const html = renderToStaticMarkup(createElement(Ranking, { series: data, selected: new Set(['NO', 'SE']) }))
+    expect(html).toContain('>SE<')
+    expect(html).not.toContain('>DE<')
+    expect(html).toContain('Vis alle 3 land')
   })
 })

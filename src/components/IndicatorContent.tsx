@@ -2,7 +2,7 @@ import { MAX_COMPARED } from '../charts/lineStyles'
 import ChartLegend from './ChartLegend'
 import Comparability from './Comparability'
 import CountryPicker from './CountryPicker'
-import Ranking, { ranking, rankingYear } from './Ranking'
+import Ranking from './Ranking'
 import { PopulationBreakdown } from './EditorialFigures'
 import DownloadButton from './DownloadButton'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
@@ -333,11 +333,6 @@ function SuccessContent({ series, editorial = false }: { series: IndicatorSeries
   const years = annual ? selectRecentPeriods(visibleSeries.points, 'all') : []
   const year = chosenYear && years.includes(chosenYear) ? chosenYear : years.at(-1)
   const selectedGrowth = year ? visibleSeries.points.find(p=>p.period===year&&p.region==='NO')?.value : undefined
-  const rankYear = editorial && visibleSeries.regions.length > 1 ? rankingYear(visibleSeries) : undefined
-  const rankRows = rankYear ? ranking(visibleSeries, rankYear) : []
-  const rankLow = Math.min(0,...rankRows.map(r=>r.value))
-  const rankSpan = Math.max(0,...rankRows.map(r=>r.value))-rankLow || 1
-
 
   const toggleRegion = (code: RegionCode) => {
     if (code === 'NO') return
@@ -372,11 +367,7 @@ function SuccessContent({ series, editorial = false }: { series: IndicatorSeries
           </fieldset>
           {series.regions.some((region) => region.code !== 'NO') && <CountryPicker regions={series.regions} selected={visibleCodes} onToggle={toggleRegion} />}
         </div>
-        {rankYear && rankRows.length>1 && <section className="editorial-country-ranking" aria-label="Land side om side">
-          <h3>Land side om side, {rankYear}</h3>
-          <p className="figure-caption">{series.unit.code}. Valgte land med tall for samme år. {visibleSeries.regions.length>rankRows.length&&`${visibleSeries.regions.length-rankRows.length} valgte land mangler tall.`}</p>
-          <ol>{rankRows.map(row=><li key={row.code} className={row.code==='NO'?'is-norway':''}><span>{row.name}</span><span className="ranking-track" aria-hidden="true"><span className="ranking-bar" style={{marginLeft:100*(Math.min(row.value,0)-rankLow)/rankSpan+'%',width:100*Math.abs(row.value)/rankSpan+'%'}}/></span><strong>{formatValue(row.value,series.unit)}</strong></li>)}</ol>
-        </section>}
+        <Ranking series={series} selected={visibleCodes} />
         <p id="chart-data-description" className="visually-hidden">
           Graf med {series.title} for valgt periode og land. Eksakte verdier finnes i tabellen under grafen.
           {latestPeriod && ` Korallprikken markerer siste periode med tall i utvalget, ${latestPeriod}.`}
@@ -396,7 +387,6 @@ function SuccessContent({ series, editorial = false }: { series: IndicatorSeries
         </aside>}
         </div>
         <ChartSource series={{ ...series, points: series.points.filter((point) => visibleCodes.has(point.region)) }} />
-        <Ranking series={series} />
         <DownloadButton series={visibleSeries} />
         <DataTable series={visibleSeries} />
       </section>
