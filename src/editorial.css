@@ -49,20 +49,16 @@
 .group-label{display:block;font-size:.88rem;font-weight:600;margin-bottom:6px}
 .housing-distribution select{font:600 .92rem var(--skrift-tekst);width:min(100%,400px);min-height:44px;border:1px solid var(--control-border);border-radius:4px;padding:8px;color:var(--ink);background:var(--paper)}
 .tenure-control{margin:26px 0 10px}
-.distribution-rows,.editorial-country-ranking ol{max-width:850px;margin:14px 0;padding:0}
-.distribution-row,.editorial-country-ranking li{color:var(--ink);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;background:transparent;border:0;padding:9px 4px;text-align:left;font:400 .95rem/1.35 var(--skrift-tekst)}
+.distribution-rows{max-width:850px;margin:14px 0;padding:0}
+.distribution-row{color:var(--ink);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;background:transparent;border:0;padding:9px 4px;text-align:left;font:400 .95rem/1.35 var(--skrift-tekst)}
 .distribution-row{cursor:pointer;min-height:44px}
-.distribution-row.selected,.editorial-country-ranking .is-norway{font-weight:700}
+.distribution-row.selected{font-weight:700}
 .distribution-row:first-child{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:6px}
 .distribution-row:hover{background:var(--flate-beige)}
-.distribution-row strong,.editorial-country-ranking strong{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.92rem}
+.distribution-row strong{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.92rem}
 .distribution-track{background:var(--data-pale);height:14px}
 .distribution-track>span{display:block;height:100%;background:var(--data-green);opacity:.62}
 .selected .distribution-track>span{opacity:1}
-.editorial-country-ranking{padding:18px 0;border-bottom:1px solid var(--line)}
-.editorial-country-ranking h3{font:500 1.7rem var(--skrift-tittel);margin:0}
-.editorial-country-ranking .is-norway .ranking-bar{opacity:1}
-.editorial-country-ranking li{list-style:none}
 .population-control{margin:16px 0 0}
 .population-chart-layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:28px;align-items:center}
 .chart-column{min-width:0}
@@ -118,8 +114,8 @@
  .hundred-grid{gap:3px}
  .hundred-number{gap:12px}
  .hundred-number strong{font-size:clamp(2.7rem,10.3vw,4rem)}
- .distribution-row,.editorial-country-ranking li{gap:6px;font-size:.81rem;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
- .distribution-row strong,.editorial-country-ranking strong{font-size:.78rem}
+ .distribution-row{gap:6px;font-size:.81rem;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
+ .distribution-row strong{font-size:.78rem}
  .year-insight{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}
  .balance-panel{padding:22px 16px;gap:2px}
  .balance-list dt{font-size:.94rem}

@@ -538,8 +538,8 @@ slik utgiveren skriver dem.
 Decision:
 Beløp som ellers ville vokst med prisene alene, vises som andel av BNP eller i
 faste priser. Hver sammenligning sier om den måler det samme som Norge-grafen
-(samme, nesten samme eller annet mål). Sammenligningene kan vises som rangert
-liste for siste godt dekkede år. Bolig, arbeid og privatøkonomi og norsk økonomi
+(samme, nesten samme eller annet mål). Sammenligningene har én rangert
+liste for siste godt dekkede år: valgte land, med alle bak en knapp. Bolig, arbeid og privatøkonomi og norsk økonomi
 har flere indikatorer. Prisvekst hentes fra `prc_hicp_ainr`.
 
 Reason:
