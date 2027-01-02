@@ -612,3 +612,15 @@ Følgende kan konkretiseres gjennom implementering og review uten ny eierbeslutn
 - endelige CSS-tokennavn og små størrelsesjusteringer
 - presise animasjonskurver og varigheter
 - detaljer i grafetiketter ved svært smale bredder
+
+## Magasinvisning på tema- og områdesider (DEC-029)
+
+Se implementasjonen i src/pages/TopicPage.tsx, src/pages/AreaPage.tsx og
+src/editorial.css. Bruk de etablerte fire områdene og grafspørsmål fra
+src/services/topicCharts.ts. Temaside: kontekst, spørsmål eller dokumentert
+hovedfunn, signaturlinje, ingress, eventuelt relevant illustrasjon, grafvalg,
+hovedvisualisering, kilde og beslektet spørsmål. Områdeside: én hovedsak og
+direkte lenker til alle temaer. Bildene gjenbrukes fra forsiden med synlig
+KI-merking der de vises redaksjonelt. Lys og mørk modus bruker de samme
+fargevariablene som resten av appen. Hundrerutenett viser avrundet andel,
+rangeringer viser samme år og presise verdier. Ingen faste eksempeldata i UI.

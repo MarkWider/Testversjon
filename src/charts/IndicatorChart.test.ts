@@ -56,3 +56,18 @@ describe('buildIndicatorChartOption', () => {
     expect(option.series[1].markPoint).toBeUndefined()
   })
 })
+
+describe('editorial flow chart',()=>{
+  it('uses bars only for selected Norwegian annual flow indicators',()=>{
+    const flow={...series,indicator:'trend_energi_og_kraft',regions:[series.regions[0]],points:series.points.filter(p=>p.region==='NO')}
+    const option=buildIndicatorChartOption(flow) as {series:Array<{type:string}>}
+    expect(option.series[0].type).toBe('bar')
+    expect((buildIndicatorChartOption(series) as {series:Array<{type:string}>}).series[0].type).toBe('line')
+  })
+  it('keeps latest and older selected periods distinct',()=>{
+    const option=buildIndicatorChartOption(series,{latestPeriod:'2023',selectedPeriod:'2022'}) as {series:Array<{markPoint:{data:Array<{coord:[string,number]}>}}>}
+    expect(option.series[0].markPoint.data).toHaveLength(2)
+    expect(option.series[0].markPoint.data[0].coord).toEqual(['2023',15])
+    expect(option.series[0].markPoint.data[1].coord).toEqual(['2022',10])
+  })
+})

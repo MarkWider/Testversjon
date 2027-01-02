@@ -553,3 +553,24 @@ Consequences:
 Andelene bruker samlet BNP og svinger derfor med olje- og gassprisene.
 Beregnede serier henter to tabeller fra SSB. Indikatorvalget for de tre sidene
 er Claude Codes og bør vurderes av Human Owner.
+
+## DEC-029
+
+Decision:
+Human Owner har godkjent innføring av det nordiske datamagasinet på
+temasidene og områdesidene. Fire hovedområder, alle 22 undertemaer og
+eksisterende grafadresser beholdes. Forsiden beholdes. Felles React-mal gir
+redaksjonell ingress, bilde på hovedspørsmål, grafvalg, forklaringer og
+les-videre-kort. Utvalgte andeler visualiseres som av 100, sammenligninger
+viser valgte land samme år, og pilotene Bolig og Befolkning får egne
+interaktive figurer med SSB-data.
+
+Reason:
+Human Owner godkjente HTML-utkastene og ba om implementering og merge uten
+ekstern review. Egne kontroller kjøres før merge.
+
+Consequences:
+Gjenbruk av tema- og grafdefinisjonene, ingen tredje meny. To ekstra
+SSB-uttrekk, dokumentert i kildenotatet. Standard boliggraf er fortsatt
+realboligpriser; leiesaken nås direkte via grafvalget og områdets hovedsak.
+Befolkning åpnes med kalenderårets vekst; folketall er tilgjengelig i grafvalget.

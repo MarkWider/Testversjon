@@ -120,3 +120,5 @@ Eurostat. Dette er en teknisk pilot, ikke en bekreftet offentlig lansering.
   Claude Code-skyen kreves `NODE_USE_ENV_PROXY=1` for at Node `fetch` skal bruke
   miljøets proxy.
 - Lokal runtime er Node 24.19.0 LTS + pnpm 11.19.0 (via Corepack).
+
+Temasidene og de fire områdeoversiktene bruker nå magasinvisning (DEC-029). Bolig har interaktiv eierform og husholdningstype, Befolkning har kalenderårsvekst og avstemte bidrag fra SSB. Alle 22 temasider beholder grafvalg og kilder. Forsiden er uendret.

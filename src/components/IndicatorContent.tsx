@@ -2,7 +2,8 @@ import { MAX_COMPARED } from '../charts/lineStyles'
 import ChartLegend from './ChartLegend'
 import Comparability from './Comparability'
 import CountryPicker from './CountryPicker'
-import Ranking from './Ranking'
+import Ranking, { ranking, rankingYear } from './Ranking'
+import { PopulationBreakdown } from './EditorialFigures'
 import DownloadButton from './DownloadButton'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
@@ -309,9 +310,10 @@ export function initialCountries(series: IndicatorSeries): Set<RegionCode> {
   return new Set(series.regions.map((region) => region.code).filter((code) => ['NO', 'SE', 'DK'].includes(code)))
 }
 
-function SuccessContent({ series }: { series: IndicatorSeries }) {
+function SuccessContent({ series, editorial = false }: { series: IndicatorSeries; editorial?: boolean }) {
   const [periodSelection, setPeriodSelection] = useState<PeriodSelection>(25)
   const [visibleCodes, setVisibleCodes] = useState<Set<RegionCode>>(() => initialCountries(series))
+  const [chosenYear, setChosenYear] = useState<string>()
   const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
@@ -327,6 +329,15 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
   const fullSeries = isGrowth ? toLastCommonPeriod({ ...series, regions: series.regions.filter((region) => visibleCodes.has(region.code)) }) : series
   const visibleSeries = filterSeries(fullSeries, periodSelection, visibleCodes)
   const latestPeriod = getLatestObservedPeriod(visibleSeries)
+  const annual = series.indicator === 'population_annual_change'
+  const years = annual ? selectRecentPeriods(visibleSeries.points, 'all') : []
+  const year = chosenYear && years.includes(chosenYear) ? chosenYear : years.at(-1)
+  const selectedGrowth = year ? visibleSeries.points.find(p=>p.period===year&&p.region==='NO')?.value : undefined
+  const rankYear = editorial && visibleSeries.regions.length > 1 ? rankingYear(visibleSeries) : undefined
+  const rankRows = rankYear ? ranking(visibleSeries, rankYear) : []
+  const rankLow = Math.min(0,...rankRows.map(r=>r.value))
+  const rankSpan = Math.max(0,...rankRows.map(r=>r.value))-rankLow || 1
+
 
   const toggleRegion = (code: RegionCode) => {
     if (code === 'NO') return
@@ -340,16 +351,16 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
 
   return (
     <>
-      <section id="main-content" className="visual-section" aria-labelledby="chart-title">
+      <section id="main-content" className={editorial ? "visual-section editorial-visual" : "visual-section"} aria-labelledby="chart-title">
         <div className="chart-intro">
           <div>
-            <p className="eyebrow">OVERSIKT</p>
+            <p className="eyebrow">{editorial ? "UTFORSK TALLENE" : "OVERSIKT"}</p>
             <h2 id="chart-title">{series.title}</h2>
           </div>
           <p className="unit">{series.unit.code}{series.subtitle ? ' / ' + series.subtitle : ''}</p>
         </div>
         <Comparability indicator={series.indicator} />
-        <Latest series={isGrowth ? toLastCommonPeriod(series) : series} />
+        {!editorial && <Latest series={isGrowth ? toLastCommonPeriod(series) : series} />}
         <div className="chart-controls" aria-label="Grafvalg">
           <fieldset>
             <legend>Periode</legend>
@@ -361,33 +372,49 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
           </fieldset>
           {series.regions.some((region) => region.code !== 'NO') && <CountryPicker regions={series.regions} selected={visibleCodes} onToggle={toggleRegion} />}
         </div>
+        {rankYear && rankRows.length>1 && <section className="editorial-country-ranking" aria-label="Land side om side">
+          <h3>Land side om side, {rankYear}</h3>
+          <p className="figure-caption">{series.unit.code}. Valgte land med tall for samme år. {visibleSeries.regions.length>rankRows.length&&`${visibleSeries.regions.length-rankRows.length} valgte land mangler tall.`}</p>
+          <ol>{rankRows.map(row=><li key={row.code} className={row.code==='NO'?'is-norway':''}><span>{row.name}</span><span className="ranking-track" aria-hidden="true"><span className="ranking-bar" style={{marginLeft:100*(Math.min(row.value,0)-rankLow)/rankSpan+'%',width:100*Math.abs(row.value)/rankSpan+'%'}}/></span><strong>{formatValue(row.value,series.unit)}</strong></li>)}</ol>
+        </section>}
         <p id="chart-data-description" className="visually-hidden">
-          Linjegraf med {series.title} for valgt periode og land. Eksakte verdier finnes i tabellen under grafen.
+          Graf med {series.title} for valgt periode og land. Eksakte verdier finnes i tabellen under grafen.
           {latestPeriod && ` Korallprikken markerer siste periode med tall i utvalget, ${latestPeriod}.`}
         </p>
+        <div className={annual ? 'population-chart-layout' : undefined}><div className="chart-column">
         <ChartLegend regions={visibleSeries.regions} />
         <Suspense fallback={<div className="chart" role="status">Laster grafen …</div>}>
-          <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" />
+          <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" selectedPeriod={annual?year:undefined} />
         </Suspense>
+        </div>
+        {annual && year && selectedGrowth!=null && <aside className="year-insight">
+          <label htmlFor="population-year">Årsvekst i {year}</label>
+          <strong>{selectedGrowth>0?'+':''}{formatValue(selectedGrowth,series.unit)}</strong>
+          <p>{selectedGrowth===0?'Uendret folketall':selectedGrowth>0?'flere innbyggere':'færre innbyggere'} i løpet av året.</p>
+          <input id="population-year" aria-label="Velg år" type="range" min={0} max={years.length-1} value={years.indexOf(year)} onChange={e=>setChosenYear(years[Number(e.target.value)])} aria-valuetext={year}/>
+          <div className="range-labels"><span>{years[0]}</span><span>{years.at(-1)}</span></div>
+        </aside>}
+        </div>
         <ChartSource series={{ ...series, points: series.points.filter((point) => visibleCodes.has(point.region)) }} />
         <Ranking series={series} />
         <DownloadButton series={visibleSeries} />
         <DataTable series={visibleSeries} />
       </section>
+      {annual && year && selectedGrowth!=null && <PopulationBreakdown year={year} growth={selectedGrowth}/>}
       {series.indicator === 'gdp_per_capita'
         ? <Findings series={visibleSeries} periodSelection={periodSelection} />
-        : <Reading findings={findingsFor(visibleSeries, series)} />}
+        : !annual && <Reading findings={findingsFor(visibleSeries, series)} />}
       <AboutData series={series} />
     </>
   )
 }
 
-export default function IndicatorContent({ state, onRetry }: { state: IndicatorContentState; onRetry: () => void }) {
+export default function IndicatorContent({ state, onRetry, editorial }: { state: IndicatorContentState; onRetry: () => void; editorial?: boolean }) {
   if (state.status === 'loading') {
     return <section id="main-content" className="data-state" aria-live="polite"><p className="eyebrow">DATA</p><h2>Laster grafen</h2><p>Vi henter den tilgjengelige tidsserien.</p></section>
   }
   if (state.status === 'error') {
     return <section id="main-content" className="data-state data-state--error" role="alert"><p className="eyebrow">DATA</p><h2>Data kunne ikke lastes</h2><p>{state.message}</p>{state.reference && <p>Du kan se tallene direkte hos kilden: <ExternalLink href={state.reference.tableUrl}>{state.reference.linkText}</ExternalLink></p>}<button className="retry-button" onClick={onRetry} type="button">Prøv igjen</button></section>
   }
-  return <SuccessContent series={state.series} />
+  return <SuccessContent series={state.series} editorial={editorial} />
 }
