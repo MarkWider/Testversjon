@@ -18,12 +18,20 @@ const economy = (indicator: (typeof ECONOMY_MENU.items)[number]['id'], key: stri
 /** Keyed by topic slug: SSB for the Norwegian trend, Eurostat for comparisons (DEC-026). */
 export const TOPIC_CHARTS: Partial<Record<string, readonly TopicChart[]>> = {
   'arbeid-og-privatokonomi': [
-    { key: 'utvikling', indicator: 'trend_arbeid_og_privatokonomi', label: 'Utvikling i Norge', question: 'Hvor mange er arbeidsledige?', intro: 'Utviklingen i Norge, fra Statistisk sentralbyrå.' },
-    { key: 'land', indicator: 'land_arbeid_og_privatokonomi', label: 'Sammenlign land', question: 'Er arbeidsledigheten høy i Norge?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'sysselsetting', indicator: 'employment_rate', label: 'Sysselsetting', question: 'Hvor stor andel er i jobb?', intro: 'Utviklingen i Norge, fra Statistisk sentralbyrå.' },
+    { key: 'sysselsetting-land', indicator: 'land_sysselsetting', label: 'Jobb: andre land', question: 'Er flere i jobb i Norge enn ellers?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'utvikling', indicator: 'trend_arbeid_og_privatokonomi', label: 'Ledighet', question: 'Hvor mange er arbeidsledige?', intro: 'Utviklingen i Norge, fra Statistisk sentralbyrå.' },
+    { key: 'land', indicator: 'land_arbeid_og_privatokonomi', label: 'Ledighet: andre land', question: 'Er arbeidsledigheten høy i Norge?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'inntekt', indicator: 'median_income_real', label: 'Inntekt', question: 'Har husholdningene fått bedre råd?', intro: 'Medianinntekt etter skatt fra SSB, justert for prisvekst av oss.' },
+    { key: 'ulikhet', indicator: 'land_ulikhet', label: 'Ulikhet', question: 'Hvor jevnt er inntektene fordelt?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'unge', indicator: 'land_unge_utenfor', label: 'Unge utenfor', question: 'Hvor mange unge står utenfor?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
   ],
   'bolig': [
-    { key: 'utvikling', indicator: 'trend_bolig', label: 'Utvikling i Norge', question: 'Hvor mange leier bolig?', intro: 'Utviklingen i Norge, fra Statistisk sentralbyrå.' },
-    { key: 'land', indicator: 'land_bolig', label: 'Sammenlign land', question: 'Leier vi mer enn andre?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'priser', indicator: 'housing_price_real', label: 'Boligpriser', question: 'Hvor mye dyrere er boligene blitt?', intro: 'SSBs boligprisindeks justert for den generelle prisveksten av oss.' },
+    { key: 'bokostnader', indicator: 'land_boligkostnader', label: 'Høye bokostnader', question: 'Hvor mange bruker mye av inntekten på å bo?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'trangboddhet', indicator: 'land_trangboddhet', label: 'Trangboddhet', question: 'Hvor mange bor trangt?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'utvikling', indicator: 'trend_bolig', label: 'Leie i Norge', question: 'Hvor mange leier bolig?', intro: 'Utviklingen i Norge, fra Statistisk sentralbyrå.' },
+    { key: 'land', indicator: 'land_bolig', label: 'Leie: andre land', question: 'Leier vi mer enn andre?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
   ],
   'utdanning': [
     { key: 'utvikling', indicator: 'trend_utdanning', label: 'Kort utdanning', question: 'Hvor mange har høyere utdanning?', intro: 'Utviklingen i Norge, fra Statistisk sentralbyrå.' },
@@ -104,6 +112,10 @@ export const TOPIC_CHARTS: Partial<Record<string, readonly TopicChart[]>> = {
   ],
   'norsk-okonomi': [
     economy('gdp_per_capita', 'bnp', 'Hvor mye verdi skaper Norge per innbygger?', 'BNP per innbygger fra Eurostat, justert for forskjeller i prisnivå slik at landene kan sammenlignes. Velg land under grafvalgene.'),
+    { key: 'konsum', indicator: 'land_konsum', label: 'Forbruk', question: 'Hvor mye forbruker vi per person?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'vekst', indicator: 'mainland_growth', label: 'Vekst fastland', question: 'Vokser økonomien utenom olje og gass?', intro: 'Utviklingen i Norge, fra Statistisk sentralbyrå.' },
+    { key: 'vekstland', indicator: 'land_vekst', label: 'Vekst: andre land', question: 'Vokser Norge raskere enn andre?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
+    { key: 'produktivitet', indicator: 'land_produktivitet', label: 'Produktivitet', question: 'Får vi mer ut av hver arbeidstime?', intro: 'Norge sammenlignet med andre land, med tall fra Eurostat. Sverige og Danmark vises fra start; velg flere under grafvalgene.' },
     economy('cpi_annual_total', 'kpi', 'Hvor mye har prisene steget?', 'Konsumprisindeksen viser prisnivået som årsgjennomsnitt. Nivået og den årlige prisveksten er to forskjellige tall.'),
     { key: 'prisvekst', indicator: 'land_prisvekst', label: 'Prisvekst i andre land', question: 'Stiger prisene raskere i Norge?', intro: 'Årlig prisvekst etter EUs harmoniserte indeks, fra Eurostat.' },
   ],

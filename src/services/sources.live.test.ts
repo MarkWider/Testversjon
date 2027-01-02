@@ -1,10 +1,11 @@
 // NETWORK TEST — run with `pnpm test:live`. Checks that the links we show
 // readers open, and that the exact-numbers link holds our latest value.
 import { describe, expect, it } from 'vitest'
+import { SSB_INDICATORS } from '../adapters/ssb'
 import { getIndicatorData, listIndicatorSources } from './indicators'
 
 // A computed share links to the two amounts instead, and has its own test below.
-const ssb = listIndicatorSources().filter((s) => s.reference.dataUrl && s.indicator !== 'health_expenditure_share')
+const ssb = listIndicatorSources().filter((s) => s.reference.dataUrl && s.indicator !== 'health_expenditure_share' && !(SSB_INDICATORS[s.indicator]?.per))
 
 describe('source links live', () => {
   it.each(ssb)('$indicator: links open and show the same numbers', { timeout: 120_000 }, async ({ indicator, reference }) => {
@@ -60,5 +61,13 @@ describe('source links live', () => {
   it.each(compared)('$indicator: Eurostat has numbers for Norway', { timeout: 60_000 }, async ({ indicator }) => {
     const series = await getIndicatorData(indicator)
     expect(series.points.some((p) => p.region === 'NO' && p.value !== null)).toBe(true)
+  })
+
+  // Our shares of GDP must land close to Eurostat's own for the same year.
+  it.each(['handel_med_utlandet', 'teknologi_og_innovasjon', 'skatter_og_avgifter', 'velferdsordninger', 'kommuner_og_tjenester'])('%s: our share of GDP agrees with Eurostat', { timeout: 120_000 }, async (topic) => {
+    await new Promise((resolve) => setTimeout(resolve, 5000))
+    const [ours, theirs] = await Promise.all([getIndicatorData(`trend_${topic}`), getIndicatorData(`land_${topic}`, { regions: ['NO'] })])
+    const last = theirs.points.filter((p) => p.value !== null && ours.points.some((o) => o.period === p.period && o.value !== null)).at(-1)!
+    expect(Math.abs(ours.points.find((o) => o.period === last.period)!.value! - last.value!)).toBeLessThan(1)
   })
 })

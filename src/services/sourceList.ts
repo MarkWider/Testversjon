@@ -19,6 +19,7 @@ export interface SourceTable {
 /** Indicators shown next to a chart rather than as one: topic slug per id. */
 const ALSO_SHOWN: Record<string, string> = {
   population_comparison: 'befolkning',
+  gdp_current: 'handel-med-utlandet',
   health_expenditure: 'offentlig-okonomi',
   public_expenditure_total: 'offentlig-okonomi',
 }

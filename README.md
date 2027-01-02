@@ -4,7 +4,7 @@ En nettside som viser utviklingen i Norge med offisiell statistikk, forklaringer
 
 ## Hva appen viser
 
-Forside, fire områder med 22 temasider, søk og sidene «Om Norge i tall», «Metode» og «Kilder». Alle 22 temasider har grafer, og hver graf kan lastes ned til Excel med et eget kildeark. Disse fire hadde grafer først:
+Forside, fire områder med 22 temasider, søk og sidene «Om Norge i tall», «Metode» og «Kilder». Alle 22 temasider har grafer, og hver graf kan lastes ned til Excel med et eget kildeark. Beløp vises som andel av BNP eller i faste priser, og sammenligningene sier om de måler det samme som Norge-grafen. Disse fire hadde grafer først:
 
 | Temaside | Indikator | Kilde | Geografi | Enhet |
 |---|---|---|---|---|

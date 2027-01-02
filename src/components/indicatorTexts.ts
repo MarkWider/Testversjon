@@ -113,28 +113,28 @@ export const INDICATOR_TEXTS: Record<string, { definition: string; caveat: strin
     caveat: 'Antallet sier ikke hvor store virksomhetene var eller hvor mange som mistet jobben.',
   },
   trend_handel_med_utlandet: {
-    definition: 'Eksport er varer og tjenester solgt til utlandet.',
-    caveat: 'Beløpet er i løpende priser. Store endringer kan skyldes priser på olje og gass og valutakurs, ikke bare mengde.',
+    definition: 'Eksport av varer og tjenester i prosent av BNP, beregnet av oss fra SSBs nasjonalregnskap.',
+    caveat: 'Priser på olje og gass slår sterkt ut, både i eksporten og i BNP.',
   },
   trend_teknologi_og_innovasjon: {
-    definition: 'Forskning og utvikling i næringslivet, instituttene og universitetene og høgskolene.',
-    caveat: '2024 er det siste året med publiserte tall. Utgifter sier ikke hva forskningen har gitt.',
+    definition: 'Samlede utgifter til forskning og utvikling i prosent av BNP, beregnet av oss.',
+    caveat: '2024 er det siste året med publiserte tall. Høy BNP fra petroleum gjør andelen lavere.',
   },
   trend_transport_og_infrastruktur: {
     definition: 'Personbiler registrert med elektrisitet som drivstoff.',
     caveat: 'Ladbare hybrider er ikke med. Fra 2025 plasseres leasede biler hos leietakeren.',
   },
   trend_skatter_og_avgifter: {
-    definition: 'Merverdiavgiften (moms) legges på salg av de fleste varer og tjenester.',
-    caveat: 'Beløpet er i løpende priser, så en økning inneholder prisvekst.',
+    definition: 'Merverdiavgiften til det offentlige i prosent av BNP, beregnet av oss.',
+    caveat: 'Andelen endres både med avgiften og med størrelsen på BNP, som svinger med olje- og gassprisene.',
   },
   trend_velferdsordninger: {
-    definition: 'Sosial beskyttelse er en internasjonal formålsgruppe som blant annet omfatter pensjon, sykdom og uførhet, familie og arbeidsledighet.',
-    caveat: 'Gruppen er bredere enn trygdeutbetalinger, og helseutgifter er ikke med.',
+    definition: 'Offentlige utgifter til sosial beskyttelse (pensjon, sykdom og uførhet, familie, arbeidsledighet med mer) i prosent av BNP, beregnet av oss.',
+    caveat: 'Andelen faller når BNP vokser raskt, for eksempel med høye olje- og gasspriser, selv om utgiftene ikke går ned.',
   },
   trend_kommuner_og_tjenester: {
-    definition: 'Kommuneforvaltningen omfatter kommuner og fylkeskommuner.',
-    caveat: 'Totalen viser ikke forskjeller mellom kommunene eller hvor gode tjenestene er.',
+    definition: 'Utgiftene i kommuner og fylkeskommuner i prosent av BNP, beregnet av oss.',
+    caveat: 'Andelen svinger med BNP og sier ingenting om hvor gode tjenestene er eller om forskjeller mellom kommuner.',
   },
   trend_demokrati_og_deltakelse: {
     definition: 'Andelen av de stemmeberettigede som stemte.',
@@ -160,4 +160,90 @@ export const INDICATOR_TEXTS: Record<string, { definition: string; caveat: strin
     definition: 'Avfall som ble levert til behandling i Norge, etter SSBs avfallsregnskap.',
     caveat: 'Forurensede masser er ikke med. Mengden sier ikke hvor mye som gjenvinnes.',
   },
+  gdp_current: {
+    definition: 'Verdien av alt som produseres i Norge i løpet av året, i løpende priser.',
+    caveat: 'Brukes til å regne andeler av BNP.',
+  },
+  mainland_growth: {
+    definition: 'Volumendring i BNP utenom olje- og gassutvinning og utenriks sjøfart.',
+    caveat: 'De siste årene kan bli revidert.',
+  },
+  employment_rate: {
+    definition: 'Sysselsatte i prosent av befolkningen 20–64 år, fra arbeidskraftundersøkelsen.',
+    caveat: 'Sier ikke om folk jobber heltid eller deltid. Målemåten ble endret i 2006 og 2021.',
+  },
+  housing_price_real: {
+    definition: 'SSBs prisindeks for brukte boliger delt på konsumprisindeksen. 100 tilsvarer 2015.',
+    caveat: 'Viser om boliger er blitt dyrere enn andre varer, ikke om de er dyrere i forhold til inntekt. Forskjellene mellom byer og distrikter er store.',
+  },
+  median_income_real: {
+    definition: 'Den midterste husholdningens inntekt etter skatt, regnet om til 2025-kroner med konsumprisindeksen.',
+    caveat: 'Husholdningene er blitt ulike i størrelse, og renteutgifter er ikke trukket fra. 2024 er siste år.',
+  },
+  land_boligkostnader: {
+    definition: 'Andelen av befolkningen i husholdninger som bruker over 40 % av disponibel inntekt på å bo.',
+    caveat: 'Tallet bygger på en utvalgsundersøkelse, og avdrag på lån regnes ikke med.',
+  },
+  land_trangboddhet: {
+    definition: 'Andelen av befolkningen som har for få rom etter EUs definisjon.',
+    caveat: 'Normen er lik for alle land, men boliger og husholdninger er ulike.',
+  },
+  land_sysselsetting: {
+    definition: 'Sysselsatte i prosent av befolkningen 20–64 år, fra arbeidskraftundersøkelsene.',
+    caveat: 'Sier ikke om folk jobber heltid eller deltid.',
+  },
+  land_unge_utenfor: {
+    definition: 'Andelen 15–29 år som verken er i arbeid, utdanning eller opplæring (NEET).',
+    caveat: 'Aldersgruppen er bred, og små forskjeller kan være utvalgsusikkerhet.',
+  },
+  land_ulikhet: {
+    definition: 'Gini-koeffisienten for disponibel inntekt per forbruksenhet. 0 er full likhet, 100 er størst mulig ulikhet.',
+    caveat: 'Tallet gjelder inntekt, ikke formue.',
+  },
+  land_vekst: {
+    definition: 'Volumendring i samlet BNP fra året før.',
+    caveat: 'Gjelder hele økonomien. For Norge svinger tallet med olje- og gassproduksjonen.',
+  },
+  land_produktivitet: {
+    definition: 'Endring i verdiskaping per utført arbeidstime fra året før, i faste priser.',
+    caveat: 'Gjelder hele økonomien, og svinger mye fra år til år.',
+  },
+  land_konsum: {
+    definition: 'Det husholdningene faktisk forbruker, også tjenester betalt av det offentlige, justert for prisnivå.',
+    caveat: 'Egner seg til å sammenligne land samme år, ikke til å måle vekst over tid.',
+  },
+}
+
+export type Comparability = 'same' | 'close' | 'different'
+
+export const COMPARABILITY_LABEL: Record<Comparability, string> = {
+  same: 'Samme mål som i Norge-grafen',
+  close: 'Nesten samme mål som i Norge-grafen',
+  different: 'Et annet mål enn i Norge-grafen',
+}
+
+/** How each comparison relates to the Norwegian chart on the same page (DEC-028). */
+export const COMPARABILITY: Record<string, { level: Comparability; note: string }> = {
+  land_arbeid_og_privatokonomi: { level: 'same', note: 'Samme aldersgruppe og samme undersøkelse.' },
+  land_bolig: { level: 'close', note: 'Her telles personer, i Norge-grafen husholdninger.' },
+  land_utdanning: { level: 'close', note: 'Her er aldersgruppen 25–64 år, og kort og lang utdanning er slått sammen.' },
+  land_helse_og_omsorg: { level: 'close', note: 'Her er kvinner og menn slått sammen.' },
+  land_kultur_og_fritid: { level: 'different', note: 'Norge-grafen viser kinobesøk, denne viser sysselsatte i kultur.' },
+  land_bedrifter_og_naringer: { level: 'close', note: 'Begge viser konkurser, men her som indeks, ikke antall.' },
+  land_handel_med_utlandet: { level: 'same', note: 'Eksport i prosent av BNP i begge.' },
+  land_teknologi_og_innovasjon: { level: 'same', note: 'Forskning og utvikling i prosent av BNP i begge.' },
+  land_transport_og_infrastruktur: { level: 'close', note: 'Her som andel av personbilene, i Norge-grafen som antall.' },
+  land_skatter_og_avgifter: { level: 'same', note: 'Merverdiavgift i prosent av BNP i begge.' },
+  land_velferdsordninger: { level: 'same', note: 'Sosial beskyttelse i prosent av BNP i begge.' },
+  land_kommuner_og_tjenester: { level: 'same', note: 'Lokalforvaltningens utgifter i prosent av BNP i begge.' },
+  land_offentlig_okonomi: { level: 'same', note: 'Helsens andel av offentlige utgifter i begge.' },
+  land_trygghet_og_beredskap: { level: 'different', note: 'Norge-grafen viser alle anmeldte lovbrudd, denne bare forsettlige drap.' },
+  land_energi_og_kraft: { level: 'different', note: 'Norge-grafen viser strømproduksjon, denne fornybar andel av forbruket.' },
+  land_olje_og_gass: { level: 'same', note: 'Produksjon av naturgass i GWh i begge.' },
+  land_natur_og_arealbruk: { level: 'close', note: 'Her som andel av landarealet, i Norge-grafen i km².' },
+  land_klima_og_utslipp: { level: 'close', note: 'Her per innbygger, i Norge-grafen samlede utslipp.' },
+  land_ressursbruk_og_avfall: { level: 'different', note: 'Norge-grafen viser alt avfall, denne husholdningsavfall og lignende.' },
+  land_sysselsetting: { level: 'same', note: 'Samme aldersgruppe og samme undersøkelse.' },
+  land_vekst: { level: 'close', note: 'Her er olje og gass med, Norge-grafen viser Fastlands-Norge.' },
+  land_prisvekst: { level: 'close', note: 'Her brukes EUs harmoniserte indeks, ikke den norske KPI-en.' },
 }

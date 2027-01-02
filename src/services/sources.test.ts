@@ -2,6 +2,7 @@
 // indicator links to the table its numbers actually come from.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { validateIndicatorSeries } from '../contracts/validate'
+import { buildSsbUrl, SSB_INDICATORS } from '../adapters/ssb'
 import { getIndicatorData, getSourceReference, listIndicatorSources } from './indicators'
 import cpi from '../adapters/__fixtures__/ssb.cpiAnnualTotal.json'
 import health from '../adapters/__fixtures__/ssb.healthShare.json'
@@ -34,9 +35,12 @@ afterEach(() => vi.unstubAllGlobals())
 
 /** Fetch through the service and record the request URL. */
 async function load(id: string) {
-  const fetchMock = vi.fn((_url: string) =>
-    Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(RESPONSES[id].body) }),
-  )
+  // A computed series also asks for its divisor.
+  const per = Object.hasOwn(SSB_INDICATORS, id) ? SSB_INDICATORS[id].per : undefined
+  const fetchMock = vi.fn((url: string) => {
+    const body = per && url === buildSsbUrl(SSB_INDICATORS[per.indicator]) ? RESPONSES[per.indicator].body : RESPONSES[id].body
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) })
+  })
   vi.stubGlobal('fetch', fetchMock)
   const series = await getIndicatorData(id, { periodMode: 'all' })
   return { series, requestUrl: new URL(String(fetchMock.mock.calls[0][0])) }

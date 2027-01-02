@@ -16,7 +16,7 @@ describe('Eurostat live — population', () => {
     expect(shared.filter((p) => p.value !== ssbByYear.get(p.period)).map((p) => p.period)).toEqual(['1973'])
   })
 
-  it('has no gaps through 2026 and no status flags such as breaks', async () => {
+  it('has no gaps through 2026 and no status flags such as breaks', { timeout: 60_000 }, async () => {
     const [series, raw] = await Promise.all([
       fetchEurostatSeries('population_comparison', { to: '2026', regions: ['NO', 'SE', 'DK'] }),
       fetch(`${buildEurostatUrl(EUROSTAT_INDICATORS.population_comparison)}&geo=NO&geo=SE&geo=DK`).then((r) => r.json() as Promise<{ status?: unknown }>),

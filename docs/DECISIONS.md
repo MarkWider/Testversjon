@@ -532,3 +532,24 @@ CSV (kan ikke ha eget kildeark); et regnearkbibliotek (stort for dette behovet).
 Consequences:
 Vi vedlikeholder filformatet selv. Utvalgsnavnene fra Eurostat er på engelsk,
 slik utgiveren skriver dem.
+
+## DEC-028
+
+Decision:
+Beløp som ellers ville vokst med prisene alene, vises som andel av BNP eller i
+faste priser. Hver sammenligning sier om den måler det samme som Norge-grafen
+(samme, nesten samme eller annet mål). Sammenligningene kan vises som rangert
+liste for siste godt dekkede år. Bolig, arbeid og privatøkonomi og norsk økonomi
+har flere indikatorer. Prisvekst hentes fra `prc_hicp_ainr`.
+
+Reason:
+Human Owner ba om et mer representativt bilde av trend og utvikling.
+
+Alternatives:
+Faste priser for alle beløp (gir ikke samme mål som Eurostat); BNP
+Fastlands-Norge som nevner (gir ikke samme mål som andre land).
+
+Consequences:
+Andelene bruker samlet BNP og svinger derfor med olje- og gassprisene.
+Beregnede serier henter to tabeller fra SSB. Indikatorvalget for de tre sidene
+er Claude Codes og bør vurderes av Human Owner.

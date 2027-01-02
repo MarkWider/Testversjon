@@ -150,8 +150,41 @@ export const EUROSTAT_INDICATORS: Record<string, EurostatIndicatorSpec> = {
     title: 'Husholdningsavfall og lignende per innbygger', unit: { code: 'kg per innbygger', display: 'number', decimals: 0 },
   },
   land_prisvekst: {
-    dataset: 'prc_hicp_aind', selection: { freq: 'A', unit: 'RCH_A_AVG', coicop: 'CP00' },
+    // ECOICOP 2. The old prc_hicp_aind stops at 2025.
+    dataset: 'prc_hicp_ainr', selection: { freq: 'A', unit: 'RCH_A_AVG', coicop18: 'TOTAL' },
     title: 'Prisvekst, harmonisert indeks (HICP)', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_boligkostnader: {
+    dataset: 'ilc_lvho07a', selection: { freq: 'A', unit: 'PC', rskpovth: 'TOTAL', age: 'TOTAL', sex: 'T' },
+    title: 'Andel med høye bokostnader', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_trangboddhet: {
+    dataset: 'ilc_lvho05a', selection: { freq: 'A', unit: 'PC', rskpovth: 'TOTAL', age: 'TOTAL', sex: 'T' },
+    title: 'Andel som bor trangt', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_sysselsetting: {
+    dataset: 'lfsi_emp_a', selection: { freq: 'A', indic_em: 'EMP_LFS', sex: 'T', age: 'Y20-64', unit: 'PC_POP' },
+    title: 'Sysselsatte, 20–64 år', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_unge_utenfor: {
+    dataset: 'edat_lfse_20', selection: { freq: 'A', sex: 'T', age: 'Y15-29', training: 'NO_FE_NO_NFE', wstatus: 'NEMP', unit: 'PC' },
+    title: 'Unge utenfor arbeid og utdanning, 15–29 år', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_ulikhet: {
+    dataset: 'ilc_di12', selection: { freq: 'A', statinfo: 'GINI_HND', age: 'TOTAL' },
+    title: 'Inntektsulikhet (Gini)', unit: { code: 'poeng (0–100)', display: 'number', decimals: 1 },
+  },
+  land_vekst: {
+    dataset: 'nama_10_gdp', selection: { freq: 'A', unit: 'CLV_PCH_PRE', na_item: 'B1GQ' },
+    title: 'Realvekst i BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_produktivitet: {
+    dataset: 'nama_10_lp_ulc', selection: { freq: 'A', unit: 'PCH_PRE', na_item: 'RLPR_HW' },
+    title: 'Produktivitetsvekst per arbeidstime', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  land_konsum: {
+    dataset: 'nama_10_pc', selection: { freq: 'A', unit: 'CP_PPS_EU27_2020_HAB', na_item: 'P41' },
+    title: 'Faktisk individuelt konsum per innbygger', unit: { code: 'PPS per innbygger', display: 'number', decimals: 0 },
   },
   // Purchasing power standards remove price level differences between countries,
   // which is what a comparison of levels needs (DEC-024).
