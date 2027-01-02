@@ -4,6 +4,7 @@ import { FACTS } from './facts'
 import { listIndicatorSources } from './indicators'
 import { AREAS, topicPath } from './navigation'
 import { RELATED } from './related'
+import { editorialSources } from './editorialData'
 import { listSourceTables } from './sourceList'
 
 const tables = listSourceTables()
@@ -11,9 +12,9 @@ const uses = tables.flatMap((table) => table.uses)
 
 describe('list of sources', () => {
   it('has every table behind a chart or a short fact, once', () => {
-    const expected = new Set([...listIndicatorSources().map((s) => s.reference.tableId), ...FACTS.map((item) => item.tableId)])
+    const expected = new Set([...listIndicatorSources().map((s) => s.reference.tableId), ...FACTS.map((item) => item.tableId), ...editorialSources().map(s=>s.reference.tableId)])
     expect(tables.map((table) => table.reference.tableId).sort()).toEqual([...expected].sort())
-    expect(uses).toHaveLength(listIndicatorSources().length + FACTS.length)
+    expect(uses).toHaveLength(listIndicatorSources().length + FACTS.length + editorialSources().length)
   })
 
   it('names all 22 theme pages that use them', () => {

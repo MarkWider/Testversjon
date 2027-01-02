@@ -33,6 +33,10 @@ const DEFINITIONS: Record<string, { definition: string; caveat: string }> = {
     definition: 'Verdien av alt som produseres i landet, delt på antall innbyggere, i kjøpekraftsstandard (PPS). PPS er en felles regneenhet der forskjeller i prisnivå mellom landene er fjernet.',
     caveat: 'PPS egner seg til å sammenligne land samme år, ikke til å måle vekst over tid. Petroleumsinntektene løfter Norges tall.',
   },
+  population_annual_change: {
+    definition: 'Folketallet 1. januar året etter minus folketallet 1. januar i kalenderåret.',
+    caveat: 'Differansen kan avvike fra summen av registrerte fødsler, dødsfall og flyttinger. Manglende år utelates.',
+  },
   population_total: {
     definition: 'Antall bosatte i Norge 1. januar hvert år.',
     caveat: 'Metoden for å telle har endret seg gjennom en så lang serie. Se SSBs tabell for merknader.',

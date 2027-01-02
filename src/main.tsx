@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
 import './site.css'
+import './editorial.css'
 
 const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
 const syncTheme = () => {

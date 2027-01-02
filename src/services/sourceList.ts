@@ -3,6 +3,7 @@
 import { factReference, FACTS } from './facts'
 import { listIndicatorSources, type SourceReference } from './indicators'
 import { AREAS, topicPath } from './navigation'
+import { editorialSources } from './editorialData'
 import { TOPIC_CHARTS } from './topicCharts'
 
 export interface SourceUse {
@@ -39,6 +40,7 @@ export function listSourceTables(): SourceTable[] {
     const slug = chart?.[0] ?? ALSO_SHOWN[source.indicator]
     if (slug) add(source.reference, slug, source.title)
   }
+  for (const source of editorialSources()) add(source.reference, source.topic, source.title)
   for (const item of FACTS) add(factReference(item), item.topic, item.question)
   return [...tables.values()].sort((a, b) => a.reference.linkText.localeCompare(b.reference.linkText, 'nb'))
 }

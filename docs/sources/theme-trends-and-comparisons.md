@@ -84,3 +84,22 @@ Eurostats egne.
 - **Demokrati og deltakelse:** Eurostat har ikke valgdeltakelse.
 - **Kultur og fritid:** Eurostat har ikke sammenlignbare kinotall; sammenligningen
   viser sysselsatte i kultur.
+
+## Redaksjonelle figurer (DEC-029)
+
+- Bolig, SSB 14068: HusholdType 00,01,02,03,04,05,06,07,08a,09a,10a,11,
+  ContentsCode Leier,Selveier,Andelseier og alle år. Andeler innen hver
+  husholdningstype, prosent. Totalen legges først; hundre hus er avrundet til
+  nærmeste hele, mens tallet viser kildens presisjon. Innsamling januar–mai.
+  Eurostat ilc_lvho02 gjelder personer og vises separat.
+- Befolkning, SSB 05803: kalenderår t = folketall 1. januar t+1 minus
+  folketall 1. januar t. Ingen endring beregnes over manglende år.
+  Eurostat-veksten har fortsatt egen prosentvisning med referanseår ved 1. januar.
+- Befolkning, SSB 10516: InnvandrKat Ialt; ContentsCode Fodte,Dode,Innflyttinger,
+  Utflyttinger,Folketilvekst; alle år. Nettoinnflytting = innflyttinger minus
+  utflyttinger; fødselsoverskudd = fødte minus døde. Restdifferanse = endringen
+  fra 05803 minus disse to bidragene. Hvis SSB 10516 har en annen folketilvekst
+  enn 05803, vises begge med forklaring. Manglende komponenter utelater
+  regnestykket. Kontrollert mot faktiske API-svar 2. januar 2027.
+- De to flerdimensjonale uttrekkene og kildelenkene bygges i
+  src/adapters/ssbEditorial.ts. Grunnseriene er uendret.

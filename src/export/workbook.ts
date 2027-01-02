@@ -9,6 +9,7 @@ const date = (value: string | undefined) => (value ? dateFormat.format(new Date(
 
 /** What the year in a column heading stands for, where that is not obvious. */
 const YEAR_MEANING: Record<string, string> = {
+  population_annual_change: 'Kalenderårets endring: folketall 1. januar året etter minus folketall 1. januar i året.',
   population_total: 'Hvert år viser folketallet 1. januar.',
   population_comparison: 'Hvert år viser folketallet 1. januar.',
   population_growth: 'Hvert år viser veksten fra 1. januar året før til 1. januar i året.',

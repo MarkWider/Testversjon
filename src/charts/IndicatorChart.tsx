@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 import * as echarts from 'echarts/core'
 import { GridComponent, LegendComponent, MarkPointComponent, TooltipComponent } from 'echarts/components'
-import { LineChart } from 'echarts/charts'
+import { BarChart, LineChart } from 'echarts/charts'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { IndicatorSeries } from '../contracts/indicator'
 import { formatCompactValue, formatValue } from './formatValue'
 import { lineStyles } from './lineStyles'
 
-echarts.use([GridComponent, LegendComponent, MarkPointComponent, TooltipComponent, LineChart, CanvasRenderer])
+echarts.use([GridComponent, LegendComponent, MarkPointComponent, TooltipComponent, LineChart, BarChart, CanvasRenderer])
 
 // Standalone chart options use the light palette. The mounted chart reads
 // the live tokens from farger-og-linje.css, including the dark palette.
@@ -21,6 +21,9 @@ const lightColors = {
   latest: '#E97057',
 }
 
+export const BAR_INDICATORS = new Set(['trend_bedrifter_og_naringer','trend_energi_og_kraft','trend_kultur_og_fritid','trend_ressursbruk_og_avfall'])
+export function indicatorChartKind(series:IndicatorSeries) { return BAR_INDICATORS.has(series.indicator) && series.regions.length===1 ? 'bar' : 'line' }
+
 type TooltipPoint = {
   axisValue: string
   marker: string
@@ -30,11 +33,13 @@ type TooltipPoint = {
 
 type ChartOptions = {
   latestPeriod?: string
+  selectedPeriod?: string
   reducedMotion?: boolean
   colors?: typeof lightColors
 }
 
 export function buildIndicatorChartOption(series: IndicatorSeries, options: ChartOptions = {}): EChartsCoreOption {
+  const kind = indicatorChartKind(series)
   const colors = options.colors ?? lightColors
   const styles = lineStyles(series.regions.map((region) => region.code))
   const periods = [...new Set(series.points.map((point) => point.period))]
@@ -65,7 +70,7 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
     grid: { top: 16, right: 30, bottom: 34, left: 70 },
     xAxis: {
       type: 'category',
-      boundaryGap: false,
+      boundaryGap: kind === 'bar',
       data: periods,
       axisLine: { lineStyle: { color: colors.border } },
       axisTick: { show: false },
@@ -87,11 +92,13 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
       const style = styles.get(region.code)!
       const data = periods.map((period) => values.get(`${region.code}:${period}`) ?? null)
       const latestValue = options.latestPeriod ? values.get(`${region.code}:${options.latestPeriod}`) : null
+      const selectedValue = options.selectedPeriod && options.selectedPeriod !== options.latestPeriod ? values.get(`${region.code}:${options.selectedPeriod}`) : null
+      const selectedPoint = selectedValue != null ? [{ coord: [options.selectedPeriod,selectedValue], itemStyle:{color:colors.surface,borderColor:colors.text,borderWidth:2},symbolSize:12 }] : []
       return {
         name: region.name,
-        type: 'line',
+        type: kind,
         data,
-        symbol: 'none',
+        ...(kind==='bar'?{barMaxWidth:32}:{symbol:series.indicator==='trend_demokrati_og_deltakelse'?'circle':'none',symbolSize:6}),
         lineStyle: {
           width: style.width,
           type: style.dash === 'solid' ? 'solid' : region.code === 'SE' ? 'dashed' : region.code === 'DK' ? 'dotted' : [...style.dash],
@@ -99,13 +106,13 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
         },
         itemStyle: { color: style.muted ? colors.muted : colors.text },
         emphasis: { focus: 'series', lineStyle: { width: style.width + 0.5 } },
-        markPoint: options.latestPeriod && latestValue !== null && latestValue !== undefined
+        markPoint: (options.latestPeriod && latestValue != null) || selectedPoint.length
           ? {
             symbol: 'circle',
             symbolSize: region.code === 'NO' ? 12 : 10,
             itemStyle: { color: colors.latest, borderColor: colors.surface, borderWidth: 1 },
             label: { show: false },
-            data: [{ coord: [options.latestPeriod, latestValue] }],
+            data: [...(options.latestPeriod&&latestValue!=null?[{coord:[options.latestPeriod,latestValue]}]:[]),...selectedPoint],
           }
           : undefined,
         z: index === 0 ? 3 : 2,
@@ -117,11 +124,12 @@ export function buildIndicatorChartOption(series: IndicatorSeries, options: Char
 type IndicatorChartProps = {
   descriptionId: string
   latestPeriod?: string
+  selectedPeriod?: string
   reducedMotion: boolean
   series: IndicatorSeries
 }
 
-export default function IndicatorChart({ series, latestPeriod, reducedMotion, descriptionId }: IndicatorChartProps) {
+export default function IndicatorChart({ series, latestPeriod, selectedPeriod, reducedMotion, descriptionId }: IndicatorChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -140,7 +148,7 @@ export default function IndicatorChart({ series, latestPeriod, reducedMotion, de
         border: styles.getPropertyValue('--kant').trim(),
         latest: styles.getPropertyValue('--prikk').trim(),
       }
-      chart.setOption(buildIndicatorChartOption(series, { latestPeriod, reducedMotion, colors }))
+      chart.setOption(buildIndicatorChartOption(series, { latestPeriod, selectedPeriod, reducedMotion, colors }))
     }
     renderChart()
     colorScheme.addEventListener('change', renderChart)
@@ -152,7 +160,7 @@ export default function IndicatorChart({ series, latestPeriod, reducedMotion, de
       observer.disconnect()
       chart.dispose()
     }
-  }, [series, latestPeriod, reducedMotion])
+  }, [series, latestPeriod, selectedPeriod, reducedMotion])
 
-  return <div ref={containerRef} className="chart" role="img" aria-describedby={descriptionId} aria-label={`Linjegraf for ${series.title}`} />
+  return <div ref={containerRef} className="chart" role="img" aria-describedby={descriptionId} aria-label={`${indicatorChartKind(series)==='bar'?'Søylediagram':'Linjegraf'} for ${series.title}`} />
 }
