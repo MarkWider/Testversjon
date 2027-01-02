@@ -1,6 +1,8 @@
 import { MAX_COMPARED } from '../charts/lineStyles'
 import ChartLegend from './ChartLegend'
+import Comparability from './Comparability'
 import CountryPicker from './CountryPicker'
+import Ranking from './Ranking'
 import DownloadButton from './DownloadButton'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import type { IndicatorSeries, RegionCode, SourceReference } from '../contracts/indicator'
@@ -346,6 +348,7 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
           </div>
           <p className="unit">{series.unit.code}{series.subtitle ? ' / ' + series.subtitle : ''}</p>
         </div>
+        <Comparability indicator={series.indicator} />
         <Latest series={isGrowth ? toLastCommonPeriod(series) : series} />
         <div className="chart-controls" aria-label="Grafvalg">
           <fieldset>
@@ -367,6 +370,7 @@ function SuccessContent({ series }: { series: IndicatorSeries }) {
           <IndicatorChart reducedMotion={reducedMotion} series={visibleSeries} latestPeriod={latestPeriod} descriptionId="chart-data-description" />
         </Suspense>
         <ChartSource series={{ ...series, points: series.points.filter((point) => visibleCodes.has(point.region)) }} />
+        <Ranking series={series} />
         <DownloadButton series={visibleSeries} />
         <DataTable series={visibleSeries} />
       </section>

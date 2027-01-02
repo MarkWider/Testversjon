@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IndicatorSeries } from '../contracts/indicator'
-import { compareFindings } from './findings'
+import { compareFindings, growthRateFindings } from './findings'
 import { initialCountries, selectRecentPeriods } from './IndicatorContent'
 
 const names: Record<string, string> = { NO: 'Norge', SE: 'Sverige', DK: 'Danmark', EU27_2020: 'EU-snittet', DE: 'Tyskland' }
@@ -25,5 +25,16 @@ describe('comparison with chosen countries', () => {
   it('counts calendar years, also with gaps between observations', () => {
     const points = ['2009', '2013', '2017', '2021', '2025'].map((period) => ({ region: 'NO', period, value: 1 }))
     expect(selectRecentPeriods(points, 10)).toEqual(['2017', '2021', '2025'])
+  })
+})
+
+describe('a yearly growth rate', () => {
+  it('is compared with the average of the period, not with its first year', () => {
+    const data: IndicatorSeries = { ...series({ NO: 0 }), indicator: 'mainland_growth', points: [
+      { region: 'NO', period: '2023', value: 4 }, { region: 'NO', period: '2024', value: -1 }, { region: 'NO', period: '2025', value: 3 },
+    ] }
+    const findings = growthRateFindings(data)
+    expect(findings.heading).toBe('Veksten i 2025 var over gjennomsnittet')
+    expect(findings.notes[0]).toContain('2024')
   })
 })

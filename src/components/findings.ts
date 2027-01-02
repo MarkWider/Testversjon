@@ -80,7 +80,7 @@ export function latestSummary(series: IndicatorSeries): LatestSummary | undefine
   const previous = String(Number(latest.period) - 1)
   const change = changeFromYearBefore(series, latest.period)
   let changeText: string | undefined
-  if (series.unit.display === 'percent' || series.indicator === 'gdp_per_capita' || series.unit.code === 'år' || series.unit.code.startsWith('indeks')) {
+  if (series.unit.display === 'percent' || series.indicator === 'gdp_per_capita' || series.unit.code === 'år' || series.unit.code.startsWith('poeng') || series.unit.code.startsWith('indeks')) {
     // A percent of a percent, of an age or of an index means little, and PPS is
     // not meant for measuring growth; say what the year before was.
     const before = values.find((point) => point.period === previous)
@@ -229,6 +229,7 @@ export function findingsFor(visible: IndicatorSeries, full: IndicatorSeries): Fi
     case 'health_expenditure_share': return healthFindings(visible)
     case 'greenhouse_gas_emissions': return emissionFindings(visible, full)
     case 'cpi_annual_total': return cpiFindings(visible)
+    case 'mainland_growth': return growthRateFindings(visible)
     default: return visible.indicator.startsWith('land_') ? compareFindings(visible) : trendFindings(visible)
   }
 }
@@ -252,9 +253,28 @@ export function trendFindings(series: IndicatorSeries): Findings {
   }
 }
 
+/** A yearly growth rate: two single years say little, so compare with the average. */
+export function growthRateFindings(series: IndicatorSeries): Findings {
+  const values = observed(series)
+  const last = values.at(-1)
+  if (!last) return { heading: 'Ingen tall i utvalget', lead: 'Prøv en annen periode.', notes: [] }
+  const show = (value: number) => formatValue(value, series.unit)
+  const average = values.reduce((sum, point) => sum + point.value, 0) / values.length
+  const side = last.value > average + 0.25 ? 'over' : last.value < average - 0.25 ? 'under' : 'nær'
+  const negative = values.filter((point) => point.value < 0).map((point) => point.period)
+  return {
+    heading: `Veksten i ${last.period} var ${side} gjennomsnittet`,
+    lead: `${series.title} var ${show(last.value)} i ${last.period}. Gjennomsnittet for ${values[0].period}–${last.period} var ${show(average)}.`,
+    notes: negative.length ? [`År med nedgang i utvalget: ${listFormat.format(negative)}.`] : ['Ingen år med nedgang i utvalget.'],
+  }
+}
+
 /** Norway against the chosen countries, in the latest year they all have. */
 export function compareFindings(series: IndicatorSeries): Findings {
   const notes = ['Sammenligningen bruker siste år der alle viste land har tall.']
+  if (series.indicator === 'land_vekst' || series.indicator === 'land_produktivitet') {
+    notes.push('Vekst svinger mye fra år til år. Se flere år i grafen før du konkluderer.')
+  }
   const year = observed(series).map((point) => point.period)
     .filter((period) => series.regions.every((region) => observed(series, region.code).some((point) => point.period === period)))
     .at(-1)

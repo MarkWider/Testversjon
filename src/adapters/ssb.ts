@@ -66,6 +66,18 @@ export interface SsbIndicatorSpec {
    * 100 × the number for `selection` / the number with these codes instead.
    */
   shareOf?: { codes: Readonly<Record<string, string>>; calculation: string }
+  /**
+   * Set when we divide by a second SSB series of the same year: GDP for a share,
+   * the price index for fixed prices.
+   */
+  per?: {
+    indicator: 'gdp_current' | 'cpi_annual_total'
+    /** 100 × value / other, or with `baseYear` an index that is 100 that year. */
+    baseYear?: string
+    calculation: string
+    /** How the second series is described under «Utvalg». */
+    divisor: string
+  }
   /** Time definition SSB must report, e.g. "Average" or "Stock". */
   measuringType: string
   /** Base period SSB must report (indices only); guards the unit label. */
@@ -95,6 +107,34 @@ const EXPENDITURE = {
 /** Our IndicatorId -> SSB table/selection + how to present it. */
 export const SSB_INDICATORS: Record<string, SsbIndicatorSpec> = {
   ...SSB_TRENDS,
+  // Denominator for the shares of GDP.
+  gdp_current: {
+    tableId: '09189', contentsCode: 'Priser', selection: { Makrost: 'bnpb.nr23_9' },
+    measuringType: 'Flow', refPeriod: '31.12.', periodPattern: /^\d{4}$/, firstPeriod: '1970',
+    title: 'Bruttonasjonalprodukt, løpende priser', unit: { code: 'mill. kroner', display: 'number', decimals: 0 },
+  },
+  mainland_growth: {
+    tableId: '09189', contentsCode: 'Volum', selection: { Makrost: 'bnpb.nr23_9fn' },
+    measuringType: 'Flow', refPeriod: '31.12.', periodPattern: /^\d{4}$/, firstPeriod: '1971',
+    title: 'Realvekst i BNP Fastlands-Norge', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  employment_rate: {
+    tableId: '05111', contentsCode: 'Prosent', selection: { ArbStyrkStatus: '1', Kjonn: '0', Alder: '20-64' },
+    measuringType: 'Average', periodPattern: /^\d{4}$/,
+    title: 'Sysselsatte, 20–64 år', unit: { code: 'prosent', display: 'percent', decimals: 1 },
+  },
+  housing_price_real: {
+    tableId: '07230', contentsCode: 'BruktBlindex', selection: { Region: 'TOTAL', Boligtype: '00' },
+    measuringType: 'Average', periodPattern: /^\d{4}$/,
+    per: { indicator: 'cpi_annual_total', baseYear: '2015', calculation: 'boligprisindeks / konsumprisindeks, satt til 100 i 2015', divisor: 'Konsumprisindeksen, SSB tabell 14701' },
+    title: 'Boligpriser justert for prisvekst', unit: { code: 'indeks (2015=100)', display: 'number', decimals: 1 },
+  },
+  median_income_real: {
+    tableId: '09903', contentsCode: 'InntSkattMedian', selection: { Region: '0', HusholdType: '0000', Kjonn: '0', Alder: '999D' },
+    measuringType: 'Other', periodPattern: /^\d{4}$/,
+    per: { indicator: 'cpi_annual_total', calculation: '100 × medianinntekt / konsumprisindeks (2025=100)', divisor: 'Konsumprisindeksen (2025=100), SSB tabell 14701' },
+    title: 'Husholdningenes medianinntekt etter skatt', subtitle: 'Faste 2025-kroner', unit: { code: '2025-kroner', display: 'number', decimals: 0 },
+  },
   cpi_annual_total: {
     tableId: '14701',
     contentsCode: 'KpiAar',
@@ -453,6 +493,35 @@ export function normalizeSsb(
   }
 }
 
+/**
+ * Set one series against another, year by year. Years the divisor does not cover
+ * are left out; a missing number or a zero stays a gap.
+ */
+export function dividedBy(series: IndicatorSeries, other: IndicatorSeries, per: NonNullable<SsbIndicatorSpec['per']>): IndicatorSeries {
+  const divisors = new Map(other.points.map((p) => [p.period, p.value]))
+  const ratio = (period: string, value: number | null) => {
+    const divisor = divisors.get(period)
+    return value === null || !divisor ? null : value / divisor
+  }
+  let scale = 100
+  if (per.baseYear) {
+    const base = ratio(per.baseYear, series.points.find((p) => p.period === per.baseYear)?.value ?? null)
+    if (!base) throw invalid(`SSB mangler tall for basisåret ${per.baseYear}.`)
+    scale = 100 / base
+  }
+  return {
+    ...series,
+    calculation: per.calculation,
+    source: { ...series.source, selection: [...(series.source.selection ?? []), { label: 'Delt på', value: per.divisor }] },
+    points: series.points
+      .filter((p) => divisors.has(p.period))
+      .map((p) => {
+        const value = ratio(p.period, p.value)
+        return { ...p, value: value === null ? null : scale * value }
+      }),
+  }
+}
+
 // --- fetch orchestration ---------------------------------------------------
 
 /** One table, one value per non-time dimension. Shared by the request and the reader's link. */
@@ -541,6 +610,10 @@ export async function fetchSsbSeries(
   const fetchedAt = now().toISOString()
 
   let series = normalizeSsb(parseSsbPayload(body), indicatorId, fetchedAt)
+  if (spec.per) {
+    const other = await fetchSsbSeries(spec.per.indicator, undefined, deps)
+    series = dividedBy(series, other, spec.per)
+  }
 
   if (options?.from !== undefined || options?.to !== undefined) {
     series = {

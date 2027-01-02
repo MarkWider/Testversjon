@@ -4,6 +4,13 @@ import type { SsbIndicatorSpec } from './ssb'
 
 const YEAR = /^\d{4}$/
 
+/** Amounts in current kroner grow with prices alone, so these are shown against GDP (DEC-028). */
+const SHARE_OF_GDP = {
+  indicator: 'gdp_current',
+  calculation: '100 × beløpet / BNP i løpende priser',
+  divisor: 'BNP, markedsverdi, løpende priser, SSB tabell 09189',
+} as const
+
 export const SSB_TRENDS: Record<string, SsbIndicatorSpec> = {
   trend_arbeid_og_privatokonomi: {
     tableId: '05111', contentsCode: 'Prosent', selection: { ArbStyrkStatus: '2', Kjonn: '0', Alder: '15-74' },
@@ -48,12 +55,14 @@ export const SSB_TRENDS: Record<string, SsbIndicatorSpec> = {
   trend_handel_med_utlandet: {
     tableId: '09189', contentsCode: 'Priser', selection: { Makrost: 'eks.nrtot' },
     measuringType: 'Flow', refPeriod: '31.12.', periodPattern: YEAR, firstPeriod: '1970',
-    title: 'Eksport av varer og tjenester', unit: { code: 'mill. kroner', display: 'number', decimals: 0 },
+    per: SHARE_OF_GDP,
+    title: 'Eksport i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
   },
   trend_teknologi_og_innovasjon: {
     tableId: '13509', contentsCode: 'FoUutgifter', selection: { Sektor: '0', Utgiftsart: '0' },
     measuringType: 'Flow', refPeriod: '31.12.', periodPattern: YEAR, firstPeriod: '1970',
-    title: 'Utgifter til forskning og utvikling', unit: { code: 'mill. kroner', display: 'number', decimals: 0 },
+    per: SHARE_OF_GDP,
+    title: 'Forskning og utvikling i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 2 },
   },
   trend_transport_og_infrastruktur: {
     tableId: '07849', contentsCode: 'Personbil1', selection: { Region: '0', DrivstoffType: '5' },
@@ -63,17 +72,20 @@ export const SSB_TRENDS: Record<string, SsbIndicatorSpec> = {
   trend_skatter_og_avgifter: {
     tableId: '14668', contentsCode: 'Belop', selection: { Art: 'A21', Sektor: 'C_OFF' },
     measuringType: 'Flow', refPeriod: '31.12.', periodPattern: YEAR, firstPeriod: '1995',
-    title: 'Merverdiavgift til det offentlige', unit: { code: 'mill. kroner', display: 'number', decimals: 0 },
+    per: SHARE_OF_GDP,
+    title: 'Merverdiavgift i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
   },
   trend_velferdsordninger: {
     tableId: '14669', contentsCode: 'Belop', selection: { Sektor: 'C_OFF', Art: 'E', Formaal: '10' },
     measuringType: 'Flow', refPeriod: '31.12.', periodPattern: YEAR, firstPeriod: '1995',
-    title: 'Utgifter til sosial beskyttelse', unit: { code: 'mill. kroner', display: 'number', decimals: 0 },
+    per: SHARE_OF_GDP,
+    title: 'Sosial beskyttelse i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
   },
   trend_kommuner_og_tjenester: {
     tableId: '14669', contentsCode: 'Belop', selection: { Sektor: '6500', Art: 'E', Formaal: '0' },
     measuringType: 'Flow', refPeriod: '31.12.', periodPattern: YEAR, firstPeriod: '1995',
-    title: 'Utgifter i kommuneforvaltningen', unit: { code: 'mill. kroner', display: 'number', decimals: 0 },
+    per: SHARE_OF_GDP,
+    title: 'Kommunesektorens utgifter i prosent av BNP', unit: { code: 'prosent', display: 'percent', decimals: 1 },
   },
   trend_demokrati_og_deltakelse: {
     tableId: '11590', contentsCode: 'Deltakelse', selection: { Kjonn: '0' },

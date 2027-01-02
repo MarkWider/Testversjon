@@ -60,7 +60,24 @@ Elbilandelen er beregnet av oss (elektriske / alle personbiler).
 | Vernet andel av landarealet | [`env_bio4`](https://ec.europa.eu/eurostat/databrowser/view/env_bio4/default/table?lang=en) | `freq: A, areaprot: TPA, unit: PC` |
 | Klimagassutslipp per innbygger | [`sdg_13_10`](https://ec.europa.eu/eurostat/databrowser/view/sdg_13_10/default/table?lang=en) | `freq: A, src_crf: TOTXMEMO, unit: T_HAB` |
 | Husholdningsavfall og lignende per innbygger | [`env_wasmun`](https://ec.europa.eu/eurostat/databrowser/view/env_wasmun/default/table?lang=en) | `freq: A, wst_oper: GEN, unit: KG_HAB` |
-| Prisvekst, harmonisert indeks (HICP) | [`prc_hicp_aind`](https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table?lang=en) | `freq: A, unit: RCH_A_AVG, coicop: CP00` |
+| Prisvekst, harmonisert indeks (HICP) | [`prc_hicp_ainr`](https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_ainr/default/table?lang=en) | `freq: A, unit: RCH_A_AVG, coicop18: TOTAL` |
+
+## Andeler, faste priser og nye indikatorer (DEC-028)
+
+| Indikator | Kilde og tabell | Beregning |
+|---|---|---|
+| Eksport, FoU, merverdiavgift, sosial beskyttelse og kommunesektorens utgifter | SSB, tabellene over, delt på 09189 (BNP, løpende priser) | 100 × beløp / BNP |
+| Boligpriser justert for prisvekst | SSB 07230 og 14701 | prisindeks / KPI, 2015 = 100 |
+| Medianinntekt etter skatt | SSB 09903 og 14701 | faste 2025-kroner |
+| Sysselsatte 20–64 år | SSB 05111 | ingen |
+| Realvekst i BNP Fastlands-Norge | SSB 09189 | ingen |
+| Bokostnader og trangboddhet | Eurostat ilc_lvho07a og ilc_lvho05a | ingen |
+| Sysselsetting, unge utenfor, ulikhet | Eurostat lfsi_emp_a, edat_lfse_20 og ilc_di12 | ingen |
+| Vekst, produktivitet, forbruk | Eurostat nama_10_gdp, nama_10_lp_ulc og nama_10_pc | ingen |
+
+De beregnede SSB-seriene har lenke til tallene for telleren. Nevneren står under
+«Utvalg» på siden og i Excel-filen. Nettverkstestene holder BNP-andelene opp mot
+Eurostats egne.
 
 ## Mangler
 
